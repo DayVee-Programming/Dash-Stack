@@ -10,7 +10,7 @@ const DefaultPage = () => {
 
   return (
     <div className="default-page">
-      <div className="container wrapper">
+      <div className="page-container flex !pl-0 !pr-0">
         {isMainSidebarOpen ? <MainSidebar /> : null}
         <Drawer
           className="main-drawer-container"

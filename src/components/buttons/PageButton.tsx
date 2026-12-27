@@ -6,9 +6,10 @@ import { NavLink } from "react-router";
 
 export type PageButtonProps = {
   page: Page;
+  styles: string;
 };
 
-const PageButton: FC<PageButtonProps> = ({ page }) => {
+const PageButton: FC<PageButtonProps> = ({ page, styles }) => {
   const { isMainSidebarCollapsed, breakpoints } = useContext(AppContext);
 
   return (
@@ -23,11 +24,23 @@ const PageButton: FC<PageButtonProps> = ({ page }) => {
     >
       <div>
         <NavLink
-          className={({ isActive }) => `page-button ${isActive ? "active" : ""}`}
+          className={({ isActive }) =>
+            `page-button ${isActive ? "active" : ""} ${
+              isMainSidebarCollapsed || breakpoints[992]
+                ? "justify-center pt-[13px] px-[10px] pb-[12px]"
+                : ""
+            } ${styles}`
+          }
           to={page.route ?? "#"}
         >
           <figure className="page-button-figure">{page?.image}</figure>
-          <span className="page-button-span">{page.name}</span>
+          <span
+            className={`page-button-span ${
+              isMainSidebarCollapsed || breakpoints[992] ? "hidden" : ""
+            }`}
+          >
+            {page.name}
+          </span>
         </NavLink>
       </div>
     </Tooltip>

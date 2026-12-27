@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Basic styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Nunito Sans", sans-serif;
+  font-weight: 600;
+}
+
+body {
+  min-height: 100svh;
+}
+
+ul {
+  list-style: none;
+}
+
+img,
+svg {
+  width: 100%;
+  height: 100%;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+li {
+  word-break: break-word;
+}
+
+input,
+select,
+textarea {
+  border: none;
+  outline: none;
+}
+
+textarea {
+  resize: none;
+}
+
+/* Original container for a full webpage */
+.page-container {
+  max-width: 1470px;
+  margin-inline: auto;
+  padding-inline: 15px;
+}
+
+/* Other styles */
+main {
+  width: 100%;
+  background: #f5f6fa;
+  min-height: 100svh;
+  position: relative;
+}
