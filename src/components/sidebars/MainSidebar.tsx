@@ -11,7 +11,7 @@ const MainSidebar = () => {
 
   return (
     <div
-      className={`max-w-[240px] w-full md:flex hidden flex-col pt-[24px] pb-[24px] shrink-0 duration-200 ${
+      className={`max-w-[240px] w-full min-[769px]:flex hidden flex-col pt-[24px] pb-[24px] shrink-0 duration-200 ${
         isMainSidebarCollapsed || breakpoints[992] ? "max-w-[110px]" : ""
       }`}
     >
@@ -25,13 +25,15 @@ const MainSidebar = () => {
             isMainSidebarCollapsed || breakpoints[992] ? "pl-[15px] pr-[15px]" : ""
           }`}
         >
-          {pages.map((page: Page, i) => (
+          {pages.map((page: Page) => (
             <li className="pages-item" key={page.name}>
               {page?.type === "section" ? (
                 <MainHeading page={page} key={page.name} />
               ) : (
                 <PageButton
-                  styles={`${i !== 0 ? "cursor-not-allowed" : ""}`}
+                  styles={
+                    page.route === "/" || page.route === "/products" ? "" : "cursor-not-allowed"
+                  }
                   page={page}
                   key={page.name}
                 />

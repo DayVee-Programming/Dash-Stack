@@ -28,7 +28,7 @@ const DefaultPage = () => {
         </Drawer>
 
         {/* Main content */}
-        <main>
+        <main className="min-w-0">
           <Outlet />
         </main>
       </div>

@@ -6,6 +6,7 @@ import { createBrowserRouter, RouterProvider } from "react-router";
 import { ToastContainer } from "react-toastify";
 import NotFoundPage from "@/pages/NotFoundPage.tsx";
 import DefaultPage from "@/pages/DefaultPage";
+import ProductsPage from "@/pages/ProductsPage";
 import HomeContent from "./components/contents/HomeContent";
 import { Analytics } from "@vercel/analytics/react";
 import { AppContextProvider } from "@/contexts/AppContextProvider";
@@ -19,6 +20,10 @@ const router = createBrowserRouter([
       {
         index: true,
         element: <HomeContent />,
+      },
+      {
+        path: "products",
+        element: <ProductsPage />,
       },
     ],
   },

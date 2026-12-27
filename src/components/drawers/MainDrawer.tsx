@@ -19,7 +19,7 @@ const MainDrawer = () => {
 
   return (
     <div className="main-drawer">
-      <Link className="logo" to="/">
+      <Link className="logo" to="/" onClick={() => setIsMainDrawerOpen(false)}>
         <LogoImage />
       </Link>
       <figure className="main-drawer-figure" onClick={() => setIsMainDrawerOpen(false)}>
@@ -51,14 +51,18 @@ const MainDrawer = () => {
                   clickDropdownAway={clickDropdownAway}
                   offsetY={3}
                 />
-                <PageButton page={page} />
+                <PageButton page={page} styles="" />
               </Fragment>
             ) : (
-              <li className="pages-item" key={page.name}>
+              <li
+                className="pages-item"
+                key={page.name}
+                onClick={page.route ? () => setIsMainDrawerOpen(false) : undefined}
+              >
                 {page?.type === "section" ? (
                   <MainHeading page={page} />
                 ) : (
-                  <PageButton page={page} />
+                  <PageButton page={page} styles="justify-start [&_.page-button-span]:block" />
                 )}
               </li>
             )
