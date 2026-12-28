@@ -29,7 +29,7 @@ export default function MainDrawer() {
               {page.type === "section" ? (
                 <MainHeading page={page} />
               ) : (
-                <PageButton page={page} styles="justify-start [&_.page-button-span]:block" />
+                <PageButton page={page} />
               )}
             </li>
           ))}

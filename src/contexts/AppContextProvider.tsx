@@ -33,6 +33,18 @@ import { AppContext } from "@/contexts/AppContext";
 
 import { navigation } from "@/data/navigation";
 
+function readBreakpoints(): Breakpoints {
+  const width = typeof window === "undefined" ? Infinity : window.innerWidth;
+  return {
+    480: width <= 480,
+    576: width <= 576,
+    768: width <= 768,
+    992: width <= 992,
+    1200: width <= 1200,
+    1400: width <= 1400,
+  };
+}
+
 const cardLabels: typeof navigation = {
   "Total User": t => t("Total User", "Пользователи", "Foydalanuvchilar"),
   "Total Order": t => t("Total Order", "Заказы", "Buyurtmalar"),
@@ -137,16 +149,9 @@ export function AppContextProvider({ children }: AppContextProviderProps) {
     },
   ]);
   const [isMainSidebarOpen, setIsMainSidebarOpen] = useState<IsMainSidebarOpen>(true);
+  const [breakpoints, setBreakpoints] = useState(readBreakpoints);
   const [isMainSidebarCollapsed, setIsMainSidebarCollapsed] =
-    useState<IsMainSidebarCollapsed>(false);
-  const [breakpoints, setBreakpoints] = useState<Breakpoints>({
-    480: false,
-    576: false,
-    768: false,
-    992: false,
-    1200: false,
-    1400: false,
-  });
+    useState<IsMainSidebarCollapsed>(breakpoints[992]);
   const [isMainDrawerOpen, setIsMainDrawerOpen] = useState<IsMainDrawerOpen>(false);
   const [dashboardCards, setDashboardCards] = useState<DashboardCard[]>([
     {
@@ -186,28 +191,19 @@ export function AppContextProvider({ children }: AppContextProviderProps) {
   // Hooks
   useEffect(() => {
     if (typeof window === "undefined") return;
+    let current = readBreakpoints();
+    const queries = Object.keys(current).map(size => window.matchMedia(`(max-width: ${size}px)`));
     const updateBreakpoints = () => {
-      setBreakpoints({
-        480: window.innerWidth <= 480,
-        576: window.innerWidth <= 576,
-        768: window.innerWidth <= 768,
-        992: window.innerWidth <= 992,
-        1200: window.innerWidth <= 1200,
-        1400: window.innerWidth <= 1400,
-      });
-      setIsMainSidebarCollapsed(window.innerWidth <= 992);
+      const next = readBreakpoints();
+      if (next[992] !== current[992]) setIsMainSidebarCollapsed(next[992]);
+      if (!next[768]) setIsMainDrawerOpen(false);
+      current = next;
+      setBreakpoints(next);
     };
-    updateBreakpoints();
-    let timer = 0;
-    const onResize = () => {
-      // Debounce
-      window.clearTimeout(timer);
-      timer = window.setTimeout(updateBreakpoints, 100);
-    };
-    window.addEventListener("resize", onResize);
+
+    queries.forEach(query => query.addEventListener("change", updateBreakpoints));
     return () => {
-      window.removeEventListener("resize", onResize);
-      window.clearTimeout(timer);
+      queries.forEach(query => query.removeEventListener("change", updateBreakpoints));
     };
   }, []);
 

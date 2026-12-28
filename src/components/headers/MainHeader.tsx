@@ -14,7 +14,10 @@ import avatar from "@/assets/images/people/1.webp";
 type MenuName = "notifications" | "language" | "profile";
 
 export default function MainHeader() {
-  const { setIsMainSidebarCollapsed, setIsMainDrawerOpen, pages, breakpoints } = useContext(AppContext);
+  const {
+    isMainSidebarCollapsed, setIsMainSidebarCollapsed,
+    isMainDrawerOpen, setIsMainDrawerOpen, pages, breakpoints,
+  } = useContext(AppContext);
   const { t, language, setLanguage, theme, setTheme } = usePreferences();
   const [settings] = useStoredState("dashstack.settings", defaultSettings);
   const [menu, setMenu] = useState<{ name: MenuName; anchor: HTMLElement } | null>(null);
@@ -74,6 +77,7 @@ export default function MainHeader() {
   return (
     <header className="topbar">
       <button className="icon-btn" aria-label={t("Menu", "Меню", "Menyu")}
+        aria-expanded={breakpoints[768] ? isMainDrawerOpen : !isMainSidebarCollapsed}
         onClick={() => breakpoints[768] ? setIsMainDrawerOpen(true) : setIsMainSidebarCollapsed(prev => !prev)}>
         <MenuIcon />
       </button>
