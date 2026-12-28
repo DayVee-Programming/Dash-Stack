@@ -11,7 +11,7 @@ const MainSidebar = () => {
 
   return (
     <div
-      className={`max-w-[240px] w-full min-[769px]:flex hidden flex-col pt-[24px] pb-[24px] shrink-0 duration-200 ${
+      className={`dashboard-sidebar max-w-[240px] w-full min-[769px]:flex hidden flex-col pt-[24px] pb-[24px] shrink-0 duration-200 ${
         isMainSidebarCollapsed || breakpoints[992] ? "max-w-[110px]" : ""
       }`}
     >
@@ -30,13 +30,7 @@ const MainSidebar = () => {
               {page?.type === "section" ? (
                 <MainHeading page={page} key={page.name} />
               ) : (
-                <PageButton
-                  styles={
-                    page.route === "/" || page.route === "/products" ? "" : "cursor-not-allowed"
-                  }
-                  page={page}
-                  key={page.name}
-                />
+                <PageButton page={page} styles="" />
               )}
             </li>
           ))}

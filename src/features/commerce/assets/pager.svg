@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="86" height="30.4" viewBox="0 0 86 30.4" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Indicator">
+<rect id="Bg" x="0.3" y="0.5" width="85.4" height="29.4" rx="7.7" fill="#FAFBFD" stroke-width="0.6" stroke="#D5D5D5"/>
+<g id="ic-keyboard-arrow-left-24px" opacity="0.6">
+<g id="Path">
+</g>
+<path id="Path_2" d="M25.41 19.6064L20.83 15.2L25.41 10.7936L24 9.44L18 15.2L24 20.96L25.41 19.6064Z" fill="#202224"/>
+</g>
+<g id="ic-keyboard-arrow-left-24px_2" opacity="0.9">
+<g id="Path_3">
+</g>
+<path id="Path_4" d="M61.59 19.6064L66.17 15.2L61.59 10.7936L63 9.44L69 15.2L63 20.96L61.59 19.6064Z" fill="#202224"/>
+</g>
+<path id="Line" opacity="0.700544" d="M43.5 30.2V0.2" stroke-width="0.4" stroke-linecap="square" stroke="#979797"/>
+</g>
+</svg>

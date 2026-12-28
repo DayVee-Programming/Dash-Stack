@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="45.5" height="70.3" viewBox="0 0 45.5 70.3" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Filter icon">
+<path id="Line" opacity="0.686151" d="M45 70.15V0.15" stroke-width="0.3" stroke-linecap="square" stroke="#979797"/>
+<g id="filter">
+<path id="Oval" d="M10.5 32.9C15.8848 32.9 20.25 30.8853 20.25 28.4C20.25 25.9147 15.8848 23.9 10.5 23.9C5.11522 23.9 0.75 25.9147 0.75 28.4C0.75 30.8853 5.11522 32.9 10.5 32.9Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+<path id="Path" d="M0.75 28.4C0.75253 32.9155 3.85614 36.838 8.25 37.879V44.15C8.25 45.3926 9.25736 46.4 10.5 46.4C11.7426 46.4 12.75 45.3926 12.75 44.15V37.879C17.1439 36.838 20.2475 32.9155 20.25 28.4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+</g>
+</g>
+</svg>

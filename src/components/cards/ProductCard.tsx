@@ -1,108 +1,92 @@
-import { useState, type FormEvent } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
-import { watches } from "@/data/products";
+import { useState } from "react";
+import { usePreferences } from "@/contexts/Preferences";
+import { productImages, type Product } from "@/data/products";
 import previous from "@/assets/images/products/prev.svg";
 import next from "@/assets/images/products/next.svg";
 import heart from "@/assets/images/products/favorite.svg";
+import saved from "@/features/commerce/assets/saved.svg";
+import outline from "@/features/commerce/assets/red-outline.svg";
 import star from "@/assets/images/products/star.svg";
 import emptyStar from "@/assets/images/products/star-empty.svg";
 
-function ProductCard({ initialImage }: { initialImage: number }) {
-  const [image, setImage] = useState(initialImage);
-  const [favorite, setFavorite] = useState(false);
-  const [editing, setEditing] = useState(false);
-  const [name, setName] = useState("Apple Watch Series 4");
-  const [price, setPrice] = useState("120.00");
+type Props = {
+  product: Product;
+  onEdit: () => void;
+  onFavorite: () => void;
+};
 
-  function saveProduct(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    setName(String(data.get("name")).trim());
-    setPrice(Number(data.get("price")).toFixed(2));
-    setEditing(false);
+function ProductCard({ product, onEdit, onFavorite }: Props) {
+  const { t, locale } = usePreferences();
+  const [image, setImage] = useState(0);
+  const { name, price, images, rating, reviews, favorite } = product;
+
+  function changeImage(step: number) {
+    setImage((current) => (current + step + images.length) % images.length);
   }
 
   return (
-    <article className="product-card flex flex-col overflow-hidden rounded-[14px] bg-white text-clr-4">
-      <div className="product-gallery relative aspect-[361/317] max-h-[360px] bg-[#f9f9f9]">
+    <article className="product-card panel flex min-w-0 flex-col overflow-hidden">
+      <div className="product-gallery relative aspect-[361/317] max-h-[360px]" data-watch={product.id.startsWith("watch-")}>
         <img
           className="absolute inset-0 object-contain"
-          src={watches[image].src}
-          alt={`${name} with a ${watches[image].color.toLowerCase()} band`}
+          src={productImages[images[image]]}
+          alt={name}
         />
-        <button
-          className="absolute left-3.5 top-1/2 -translate-y-1/2 scale-x-[-1]"
-          aria-label="Previous image"
-          onClick={() => setImage((image + watches.length - 1) % watches.length)}
-        >
-          <img src={previous} alt="" />
-        </button>
-        <button
-          className="absolute right-3.5 top-1/2 -translate-y-1/2"
-          aria-label="Next image"
-          onClick={() => setImage((image + 1) % watches.length)}
-        >
-          <img src={next} alt="" />
-        </button>
+        {images.length > 1 && (
+          <>
+            <button
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 -scale-x-100"
+              aria-label={t("Previous image", "Предыдущее изображение", "Oldingi rasm")}
+              onClick={() => changeImage(-1)}
+            >
+              <img src={previous} alt="" />
+            </button>
+            <button
+              className="absolute right-3.5 top-1/2 -translate-y-1/2"
+              aria-label={t("Next image", "Следующее изображение", "Keyingi rasm")}
+              onClick={() => changeImage(1)}
+            >
+              <img src={next} alt="" />
+            </button>
+          </>
+        )}
       </div>
       <div className="flex flex-1 flex-col items-start py-6 pl-6 pr-4">
         <div className="flex w-full justify-between gap-2">
           <div className="min-w-0">
             <h2 className="break-words text-lg font-bold leading-5">{name}</h2>
-            <p className="mt-2 break-words font-bold leading-5 text-[#4880ff]">${price}</p>
+            <p className="mt-2 break-words font-bold leading-5 text-[var(--accent)]">
+              {price.toLocaleString(locale, { style: "currency", currency: "USD" })}
+            </p>
           </div>
           <button
-            className="size-11 shrink-0 rounded-full aria-pressed:bg-rose-100"
-            aria-label={`Favorite ${name}`}
+            className="product-favorite size-11 shrink-0 rounded-full"
+            aria-label={t(`Favorite ${name}`, `${name} в избранном`, `Sevimli: ${name}`)}
             aria-pressed={favorite}
-            onClick={() => setFavorite(!favorite)}
+            onClick={onFavorite}
           >
-            <img src={heart} alt="" className={favorite ? "mix-blend-multiply" : ""} />
+            <img src={favorite ? saved : heart} alt="" />
+            {favorite && <img src={outline} alt="" />}
           </button>
         </div>
-        <div className="mb-[19px] mt-[7px] flex items-center gap-0.5" aria-label="4 out of 5 stars, 131 reviews">
-          {[1, 2, 3, 4, 5].map((value) => (
-            <img key={value} className="size-4" alt="" src={value <= 4 ? star : emptyStar} />
-          ))}
-          <span className="ml-0.5 text-sm leading-[19px] text-black/40">(131)</span>
-        </div>
-        <button
-          className="mt-auto rounded-xl bg-[#e2eaf8]/70 px-[23px] py-[5px] text-sm font-bold leading-7 hover:bg-[#e2eaf8]"
-          onClick={() => setEditing(true)}
+        <div
+          className="mb-[19px] mt-[7px] flex items-center gap-0.5"
+          role="img"
+          aria-label={t(
+            `${rating} out of 5 stars, ${reviews} reviews`,
+            `${rating} из 5 звёзд, отзывов: ${reviews}`,
+            `5 yulduzdan ${rating}, ${reviews} ta sharh`,
+          )}
         >
-          Edit Product
+          {[1, 2, 3, 4, 5].map((value) => (
+            <img key={value} className="size-4" alt="" src={value <= rating ? star : emptyStar} />
+          ))}
+          <span className="ml-0.5 text-sm leading-[19px] text-[var(--muted)]">({reviews})</span>
+        </div>
+        <button className="product-edit mt-auto" onClick={onEdit}>
+          {t("Edit Product", "Изменить товар", "Mahsulotni tahrirlash")}
         </button>
       </div>
-      <Dialog open={editing} onClose={() => setEditing(false)} aria-label="Edit Product">
-        <form onSubmit={saveProduct}>
-          <DialogTitle>Edit Product</DialogTitle>
-          <DialogContent>
-            <TextField
-              required
-              fullWidth
-              margin="normal"
-              label="Product name"
-              name="name"
-              defaultValue={name}
-              slotProps={{ htmlInput: { pattern: ".*\\S.*", maxLength: 100 } }}
-            />
-            <TextField
-              required
-              fullWidth
-              margin="normal"
-              label="Price ($)"
-              name="price"
-              type="number"
-              defaultValue={price}
-              slotProps={{ htmlInput: { min: 0, step: 0.01, max: 999999999.99 } }}
-            />
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setEditing(false)}>Cancel</Button>
-            <Button type="submit" variant="contained">Save</Button>
-          </DialogActions>
-        </form>
-      </Dialog>
     </article>
   );
 }

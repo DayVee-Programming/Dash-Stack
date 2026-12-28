@@ -28,10 +28,24 @@ import type {
   IsMainSidebarOpen,
   Page,
 } from "@/types/contexts.types";
+import { usePreferences } from "@/contexts/Preferences";
 import { AppContext } from "@/contexts/AppContext";
+
+import { navigation } from "@/data/navigation";
+
+const cardLabels: typeof navigation = {
+  "Total User": t => t("Total User", "Пользователи", "Foydalanuvchilar"),
+  "Total Order": t => t("Total Order", "Заказы", "Buyurtmalar"),
+  "Total Sales": t => t("Total Sales", "Продажи", "Savdo hajmi"),
+  "Total Pending": t => t("Total Pending", "В ожидании", "Kutilmoqda"),
+  "Up from yesterday": t => t("Up from yesterday", "Рост за день", "Kecha bilan solishtirganda"),
+  "Down from yesterday": t => t("Down from yesterday", "Спад за день", "Kechadan past"),
+  "Up from past week": t => t("Up from past week", "Рост за неделю", "O‘tgan haftadan yuqori"),
+};
 
 export function AppContextProvider({ children }: AppContextProviderProps) {
   // Variables
+  const { t } = usePreferences();
   const [pages, setPages] = useState<Page[]>([
     {
       name: "Dashboard",
@@ -200,7 +214,10 @@ export function AppContextProvider({ children }: AppContextProviderProps) {
   return (
     <AppContext.Provider
       value={{
-        pages,
+        pages: pages.map(page => ({
+          ...page,
+          name: navigation[page.route ?? page.name]?.(t) ?? page.name,
+        })),
         setPages,
         isMainSidebarOpen,
         setIsMainSidebarOpen,
@@ -210,7 +227,11 @@ export function AppContextProvider({ children }: AppContextProviderProps) {
         setBreakpoints,
         isMainDrawerOpen,
         setIsMainDrawerOpen,
-        dashboardCards,
+        dashboardCards: dashboardCards.map(card => ({
+          ...card,
+          title: cardLabels[card.title]?.(t) ?? card.title,
+          description: cardLabels[card.description]?.(t) ?? card.description,
+        })),
         setDashboardCards,
       }}
     >

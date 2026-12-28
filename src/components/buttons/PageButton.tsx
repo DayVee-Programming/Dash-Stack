@@ -24,6 +24,8 @@ const PageButton: FC<PageButtonProps> = ({ page, styles }) => {
     >
       <div>
         <NavLink
+          end
+          aria-label={page.name}
           className={({ isActive }) =>
             `page-button ${isActive ? "active" : ""} ${
               isMainSidebarCollapsed || breakpoints[992]

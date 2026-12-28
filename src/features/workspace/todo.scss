@@ -1,0 +1,64 @@
+.task-list {
+  display: grid;
+  gap: 16px;
+
+  .task-row {
+    display: flex;
+    align-items: center;
+    min-height: 93px;
+    padding: 16px 22px;
+    border: 1px solid var(--border);
+    gap: 12px;
+    color: var(--ink);
+
+    label {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      gap: 20px;
+      cursor: pointer;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    input {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+    button {
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .task-delete {
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+    }
+    .task-delete:hover { color: #f93c65; }
+    .task-star[aria-pressed="true"] { color: #ffba29; }
+
+    &.completed {
+      color: white;
+      background: #4880ff;
+      border-color: transparent;
+      input { accent-color: white; }
+      button { color: white; }
+      button:hover { background: #ffffff1a; }
+    }
+
+    @media (max-width: 600px) {
+      padding: 12px;
+      gap: 4px;
+      font-size: 14px;
+
+      label { gap: 10px; }
+      input { width: 18px; height: 18px; }
+      .icon-btn { width: 30px; }
+      .task-delete { width: 26px; }
+    }
+  }
+}
+.task-empty { text-align: center; padding: 48px 24px; color: var(--muted); }

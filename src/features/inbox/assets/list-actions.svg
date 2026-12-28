@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="131" height="40.4" viewBox="0 0 131 40.4" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Other Action">
+<rect id="Rectangle" x="0.3" y="0.5" width="130.4" height="39.4" rx="11.7" fill="#FAFBFD" stroke-width="0.6" stroke="#D5D5D5"/>
+<path id="Line" opacity="0.700544" d="M44.5 40.2V0.2" stroke-width="0.4" stroke-linecap="square" stroke="#979797"/>
+<path id="Line_2" opacity="0.700544" d="M89.5 40.2V0.2" stroke-width="0.4" stroke-linecap="square" stroke="#979797"/>
+<path id="Shape" d="M113.333 13.0889H116.444V14.8667H104V13.0889H107.111L108 12.2H112.444L113.333 13.0889ZM106.667 28.2C105.689 28.2 104.889 27.4 104.889 26.4222V15.7556H115.556V26.4222C115.556 27.4 114.756 28.2 113.778 28.2H106.667Z" fill-rule="evenodd" clip-rule="evenodd" fill="black"/>
+<path id="Shape_2" d="M28.2222 12.2H15.7689C14.7867 12.2 14.0089 12.9956 14.0089 13.9778L14 26.4222C14 27.4044 14.7867 28.2 15.7689 28.2H28.2222C29.2044 28.2 30 27.4044 30 26.4222V13.9778C30 12.9956 29.2044 12.2 28.2222 12.2ZM28.2222 22.8667H24.6667C24.6667 24.3378 23.4711 25.5333 22 25.5333C20.5289 25.5333 19.3333 24.3378 19.3333 22.8667H15.7689V13.9778H28.2222V22.8667ZM23.7778 18.4222H25.5556L22 21.9778L18.4444 18.4222H20.2222V15.7556H23.7778V18.4222Z" fill-rule="evenodd" clip-rule="evenodd" fill="#202224"/>
+<path id="Shape_3" d="M67 12.2C62.584 12.2 59 15.784 59 20.2C59 24.616 62.584 28.2 67 28.2C71.416 28.2 75 24.616 75 20.2C75 15.784 71.416 12.2 67 12.2ZM66.2 24.2V19.4H67.8V24.2H66.2ZM66.2 16.2V17.8H67.8V16.2H66.2Z" fill-rule="evenodd" clip-rule="evenodd" fill="#202224"/>
+</g>
+</svg>

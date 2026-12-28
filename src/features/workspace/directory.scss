@@ -1,0 +1,107 @@
+.people-directory {
+  display: grid;
+  gap: clamp(16px, 2vw, 30px);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+
+  &.team { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+
+  .person-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    min-width: 0;
+    padding-bottom: 30px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .person-profile {
+    width: 100%;
+    .person-name {
+      display: block;
+      overflow-wrap: anywhere;
+      margin: 22px 16px 0;
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    &:focus-visible { outline-offset: -3px; }
+    &:hover .edit-person { background: var(--accent); color: white; }
+  }
+
+  .edit-person {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    color: var(--muted);
+    background: var(--panel);
+    box-shadow: 0 1px 8px #00000014;
+    border-radius: 50%;
+    transition: background-color 0.2s;
+  }
+
+  .person-photo {
+    display: block;
+    width: 100%;
+    height: clamp(222px, 18vw, 272px);
+    object-fit: cover;
+    object-position: center 46%;
+  }
+
+  .initials {
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    background: var(--soft);
+    text-transform: uppercase;
+    font-size: 48px;
+    font-weight: 800;
+  }
+
+  .person-role, .person-email {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 4px 14px 0;
+    max-width: calc(100% - 28px);
+    overflow-wrap: anywhere;
+  }
+
+  .person-email:hover { text-decoration: underline; }
+
+  .message-contact {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 137px;
+    padding: 9px 18px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-top: 20px;
+    font-size: 14px;
+    font-weight: 700;
+
+    &:hover { background: var(--soft); }
+  }
+
+  &.team {
+    .person-card { padding-block: 28px 32px; }
+    .person-profile { width: auto; }
+    .person-photo {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      margin-inline: auto;
+      object-position: center;
+    }
+    .edit-person { box-shadow: none; background: transparent; }
+    .person-profile:hover .edit-person { color: var(--accent); }
+    .person-role { margin: 4px 12px 2px; }
+  }
+}

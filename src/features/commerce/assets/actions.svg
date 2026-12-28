@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="96" height="32.2" viewBox="0 0 96 32.2" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Action">
+<rect id="Bg" x="0.3" y="0.5" width="95.4" height="31.4" rx="7.7" fill="#FAFBFD" stroke-width="0.6" stroke="#D5D5D5"/>
+<g id="pencil-write" opacity="0.6">
+<path id="Path" d="M24.6967 17.624L22.222 17.978L22.5753 15.5027L28.9393 9.13867C29.5251 8.55288 30.4749 8.55288 31.0607 9.13867C31.6465 9.72446 31.6465 10.6742 31.0607 11.26L24.6967 17.624Z" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+<path id="Path_2" d="M28.232 9.846L30.3533 11.9673" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+<path id="Path_3" d="M28.5 17.7V22.7C28.5 23.2523 28.0523 23.7 27.5 23.7H17.5C16.9477 23.7 16.5 23.2523 16.5 22.7V12.7C16.5 12.1477 16.9477 11.7 17.5 11.7H22.5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+</g>
+<g id="bin">
+<path id="Path_4" d="M76.2 23.6H67.8C67.1373 23.6 66.6 23.0627 66.6 22.4V11.6H77.4V22.4C77.4 23.0627 76.8627 23.6 76.2 23.6Z" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="#EF3826"/>
+<path id="Path_5" d="M70.2 20V15.2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="#EF3826"/>
+<path id="Path_6" d="M73.8 20V15.2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="#EF3826"/>
+<path id="Path_7" d="M64.2 11.6H79.8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="#EF3826"/>
+<path id="Path_8" d="M73.8 9.2H70.2C69.5373 9.2 69 9.73726 69 10.4V11.6H75V10.4C75 9.73726 74.4627 9.2 73.8 9.2Z" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="#EF3826"/>
+</g>
+<path id="Line" opacity="0.700544" d="M48.5 31.9641V0.2" stroke-width="0.4" stroke-linecap="square" stroke="#979797"/>
+</g>
+</svg>

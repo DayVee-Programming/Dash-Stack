@@ -1,0 +1,87 @@
+.workspace-form {
+  padding: clamp(20px, 4vw, 36px);
+  color: var(--ink);
+  background: var(--panel);
+  font-size: 15px;
+
+  .workspace-form-header, .workspace-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  h2 {
+    font-size: 23px;
+    font-weight: 800;
+  }
+
+  .workspace-actions {
+    justify-content: flex-end;
+    margin-top: 30px;
+    flex-wrap: wrap;
+  }
+
+  .delete-record {
+    margin-inline-end: auto;
+    padding: 10px;
+    border-radius: 10px;
+    color: #ed5369;
+    &:hover { background: #ed536919; }
+  }
+
+  .primary-btn.delete-confirm { background: #cf384d; }
+  button:disabled { opacity: 0.6; }
+
+  .workspace-fields {
+    display: grid;
+    gap: 18px 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 24px;
+
+    @media (max-width: 540px) { grid-template-columns: minmax(0, 1fr); }
+
+    label {
+      display: grid;
+      min-width: 0;
+      align-content: start;
+      gap: 8px;
+      font-size: 14px;
+    }
+    .field {
+      width: 100%;
+      min-width: 0;
+      font-size: 16px;
+    }
+    .wide { grid-column: 1 / -1; }
+  }
+
+  .photo-input {
+    text-align: center;
+    img, .photo-placeholder {
+      display: grid;
+      place-items: center;
+      margin-inline: auto;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--soft);
+    }
+    &.cover img, &.cover .photo-placeholder {
+      width: 100%;
+      height: 120px;
+      border-radius: 12px;
+    }
+    .photo-controls {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--accent);
+    }
+    button:hover { text-decoration: underline; }
+    [role="alert"] { color: #ed5369; }
+  }
+}

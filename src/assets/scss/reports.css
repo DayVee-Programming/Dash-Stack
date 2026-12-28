@@ -1,0 +1,26 @@
+.chart-group, .invoice-panel { padding: clamp(20px, 3vw, 44px); }
+.chart-group + .chart-group { margin-top: 16px; }
+.chart-group h2 { font-size: 24px; font-weight: 700; margin-bottom: 34px; }
+.chart-gallery { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: clamp(12px, 3.2vw, 56px); }
+.chart-sample { position: relative; height: clamp(110px, 13vw, 175px); min-width: 0; }
+.chart-filter { display: flex; align-items: center; padding: 10px; gap: 12px; font-size: 14px; border: 1px solid var(--border); max-width: 100%; }
+.chart-filter select { padding: 6px; background: var(--panel); min-width: 0; }
+.chart-filter span { white-space: nowrap; }
+.invoice-panel .invoice-addresses { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 24px; margin: 0 3% 48px; }
+.invoice-addresses h2 { font-size: 18px; margin: 8px 0; font-weight: 700; }
+.invoice-panel .data-table tr:nth-child(even) { background: var(--canvas); }
+.invoice-panel .data-table :is(th,td):not(:nth-child(2)) { text-align: center; }
+.invoice-footer { display: grid; justify-content: end; gap: 24px; text-align: right; margin-top: 24px; }
+.invoice-footer strong { font-size: 18px; font-weight: 800; }
+.invoice-footer .primary-btn { min-width: 140px; }
+@media(max-width: 1199px) { .chart-gallery { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+@media(max-width: 639px) {
+  .chart-gallery { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px; }
+  .chart-filter { gap: 6px; font-size: 13px; }
+  .chart-filter span { display: none; }
+}
+@media print {
+  body:has(.invoice-panel) :is(.dashboard-sidebar, .topbar, .invoice-buttons, .Toastify, .MuiModal-root) { display: none !important; }
+  body:has(.invoice-panel) :is(main, .page-content, .invoice-panel, .data-table *) { color: black; background: white; box-shadow: none; padding-inline: 5px; }
+  .invoice-panel .table-scroll { overflow: visible; }
+}
