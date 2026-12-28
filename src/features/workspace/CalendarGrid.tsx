@@ -7,7 +7,7 @@ type Props = {
   events: CalendarEvent[];
   selected: Date;
   onAdd: (day: Date) => void;
-  onEdit: (event: CalendarEvent) => void;
+  onPreview: (event: CalendarEvent, anchor: HTMLButtonElement) => void;
 };
 
 // Reserve one lane per overlapping event, splitting long events at week boundaries.
@@ -27,7 +27,7 @@ function weekBars(days: Date[], events: CalendarEvent[]) {
   return { bars, lanes: occupied.length };
 }
 
-export default function CalendarGrid({ days, events, selected, onAdd, onEdit }: Props) {
+export default function CalendarGrid({ days, events, selected, onAdd, onPreview }: Props) {
   const { locale, t } = usePreferences();
   const today = dateKey(new Date());
   const format = dateFormatter(locale, { dateStyle: "full" });
@@ -62,7 +62,8 @@ export default function CalendarGrid({ days, events, selected, onAdd, onEdit }: 
                 className={`calendar-chip tone-${event.color}`}
                 style={{ gridColumn: `${first + 1} / ${last + 2}`, gridRow: lane + 2 }}
                 title={eventName(event, t)}
-                onClick={() => onEdit(event)}
+                aria-haspopup="dialog"
+                onClick={e => onPreview(event, e.currentTarget)}
               >
                 {eventName(event, t)}
               </button>

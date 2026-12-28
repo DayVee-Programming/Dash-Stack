@@ -1,3 +1,37 @@
+.event-preview.MuiPaper-root {
+  display: grid;
+  gap: 12px;
+  width: min(320px, calc(100vw - 32px));
+  padding: 18px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+
+  h2 { font-size: 18px; font-weight: 800; margin-top: 5px; }
+  p { display: flex; gap: 10px; color: var(--muted); }
+  p svg { width: 17px; height: 17px; margin-top: 2px; color: var(--accent-text); }
+  .event-preview-photo { width: 100%; height: 120px; object-fit: cover; border-radius: 8px; }
+  .event-guests { align-items: center; font-size: 13px; gap: 2px; }
+  .event-guests span { margin-left: 6px; }
+  .secondary-btn { white-space: normal; }
+}
+
+.workspace-calendar, .event-preview {
+  .event-guests {
+    display: flex;
+    img {
+      width: 27px;
+      height: 27px;
+      border: 1px solid var(--panel);
+      border-radius: 50%;
+    }
+    img + img { margin-inline-start: -4px; }
+  }
+}
+
 .workspace-calendar {
   display: grid;
   grid-template-columns: minmax(246px, 25%) minmax(0, 1fr);
@@ -18,7 +52,7 @@
   .tone-3 { --event: #4773f8; }
 
   .event-cover, .calendar-chip, .daily-schedule button[class^="tone-"] {
-    color: color-mix(in srgb, var(--event) 78%, var(--ink));
+    color: color-mix(in srgb, var(--event) 42%, var(--ink));
     background: color-mix(in srgb, var(--event) 17%, var(--panel));
   }
 
@@ -67,17 +101,7 @@
     strong { color: var(--ink); font-weight: 700; font-size: 14px; }
   }
 
-  .event-guests {
-    display: flex;
-    margin-top: 8px;
-    img {
-      width: 27px;
-      height: 27px;
-      border: 1px solid var(--panel);
-      border-radius: 50%;
-    }
-    img + img { margin-inline-start: -4px; }
-  }
+  .event-guests { margin-top: 8px; }
 
   .calendar-board {
     display: flex;
@@ -147,9 +171,10 @@
   }
 
   .calendar-week {
-    flex: 1;
+    // Every event lane needs its full row, even when the agenda stacks below the grid.
+    flex: 1 0 auto;
     border-inline-start: 1px solid var(--border);
-    grid-template-rows: minmax(44px, 1fr);
+    grid-template-rows: minmax(48px, 1fr);
     grid-auto-rows: 38px;
     min-height: clamp(94px, 15cqi, 125px);
 
@@ -218,6 +243,7 @@
     .calendar-weekdays { font-size: 12px; }
     .calendar-week {
       min-height: 78px;
+      grid-template-rows: minmax(42px, 1fr);
       > button:not(.calendar-chip) {
         padding: 5px 0;
         justify-content: center;

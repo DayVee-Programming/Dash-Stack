@@ -6,6 +6,7 @@ import { usePreferences } from "@/contexts/Preferences";
 import { useStoredState } from "@/utils/useStoredState";
 import EventAgenda from "@/features/workspace/EventAgenda";
 import EventEditor from "@/features/workspace/EventEditor";
+import EventPreview from "@/features/workspace/EventPreview";
 import CalendarGrid from "@/features/workspace/CalendarGrid";
 import {
   changeDays,
@@ -27,6 +28,7 @@ export default function CalendarPage() {
   const [view, setView] = useState<View>("month");
   const [selected, setSelected] = useState(() => new Date());
   const [editing, setEditing] = useState<CalendarEvent | null>(null);
+  const [preview, setPreview] = useState<{ event: CalendarEvent; anchor: HTMLButtonElement } | null>(null);
 
   const month = view === "month";
   const week = view === "week";
@@ -128,11 +130,22 @@ export default function CalendarPage() {
               events={visible}
               selected={selected}
               onAdd={add}
-              onEdit={setEditing}
+              onPreview={(event, anchor) => setPreview({ event, anchor })}
             />
           )}
         </section>
       </div>
+      {preview && (
+        <EventPreview
+          event={preview.event}
+          anchor={preview.anchor}
+          onClose={() => setPreview(null)}
+          onEdit={() => {
+            setEditing(preview.event);
+            setPreview(null);
+          }}
+        />
+      )}
       {editing && (
         <EventEditor
           event={editing}
