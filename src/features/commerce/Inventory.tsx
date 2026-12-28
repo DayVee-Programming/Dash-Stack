@@ -3,6 +3,7 @@ import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from "@mui/
 import { usePreferences } from "@/contexts/Preferences";
 import { palettes, productImages, type Product } from "@/data/products";
 import { useCatalog } from "./useCatalog";
+import { categoryName, matchesProduct, paletteNames, productName } from "./productLabels";
 import ProductEditor from "./ProductEditor";
 import Pagination from "./Pagination";
 import actions from "./assets/actions.svg";
@@ -20,16 +21,11 @@ function Inventory({ search = "", preview = false, page = 0, onPageChange }: Pro
   const [editing, setEditing] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState<Product | null>(null);
   const pageSize = 7;
-  const filtered = products.filter((item) => item.name.toLowerCase().includes(search.toLowerCase().trim()));
+  const filtered = products.filter(item => matchesProduct(item, search, t));
   const current = Math.max(0, Math.min(page, Math.ceil(filtered.length / pageSize) - 1));
   const visible = filtered.slice(current * pageSize, (current + 1) * pageSize);
-  const categories: Record<string, string> = {
-    "Digital Product": t("Digital Product", "Цифровой товар", "Raqamli mahsulot"),
-    Fashion: t("Fashion", "Одежда", "Kiyim"),
-    Mobile: t("Mobile", "Телефоны", "Telefonlar"),
-    Electronic: t("Electronic", "Электроника", "Elektronika"),
-    Furniture: t("Furniture", "Мебель", "Mebel"),
-  };
+  const colors = paletteNames(t);
+  const deletingName = deleting && productName(deleting, t);
   const edit = t("Edit", "Изменить", "Tahrirlash");
   const deleteText = t("Delete", "Удалить", "O‘chirish");
   const headings = [
@@ -57,31 +53,31 @@ function Inventory({ search = "", preview = false, page = 0, onPageChange }: Pro
                 <td>
                   <img
                     src={productImages[product.images[0]]}
-                    alt={product.name}
+                    alt=""
                     className="size-[60px] rounded-lg object-contain"
                   />
                 </td>
-                <td>{product.name}</td>
+                <td>{productName(product, t)}</td>
                 <td data-label={headings[2]}>
-                  {Object.hasOwn(categories, product.category) ? categories[product.category] : product.category}
+                  {categoryName(product.category, t)}
                 </td>
                 <td data-label={headings[3]}>
                   {product.price.toLocaleString(locale, { style: "currency", currency: "USD" })}
                 </td>
                 <td data-label={headings[4]}>{product.stock}</td>
                 <td data-label={headings[5]}>
-                  <img className="!h-5 !w-auto" src={palettes[product.colors]} alt={product.colors} />
+                  <img className="inventory-colors !h-5 !w-auto" src={palettes[product.colors]} alt={colors[product.colors]} />
                 </td>
                 <td data-label={headings[6]}>
                   <div className="commerce-actions">
                     <img src={actions} alt="" />
                     <button
-                      aria-label={`${edit} ${product.name}`}
+                      aria-label={`${edit} ${productName(product, t)}`}
                       title={edit}
                       onClick={() => setEditing(product)}
                     />
                     <button
-                      aria-label={`${deleteText} ${product.name}`}
+                      aria-label={`${deleteText} ${productName(product, t)}`}
                       title={deleteText}
                       onClick={() => setDeleting(product)}
                     />
@@ -108,9 +104,9 @@ function Inventory({ search = "", preview = false, page = 0, onPageChange }: Pro
           <DialogTitle id="delete-title">{t("Delete Product?", "Удалить товар?", "Mahsulot o‘chirilsinmi?")}</DialogTitle>
           <DialogContent>
             {t(
-              `This will remove ${deleting.name} from your catalog and favorites.`,
-              `Товар «${deleting.name}» исчезнет из каталога и избранного.`,
-              `${deleting.name} katalog va sevimlilardan o‘chiriladi.`,
+              `This will remove ${deletingName} from your catalog and favorites.`,
+              `Товар «${deletingName}» исчезнет из каталога и избранного.`,
+              `${deletingName} katalog va sevimlilardan o‘chiriladi.`,
             )}
           </DialogContent>
           <DialogActions>

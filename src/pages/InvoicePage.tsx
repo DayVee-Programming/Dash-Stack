@@ -13,7 +13,7 @@ export default function InvoicePage() {
   const rows = [
     { title: t("Children Toy", "Детская игрушка", "Bolalar o‘yinchog‘i"), price: 20, count: 4 },
     { title: t("Makeup", "Косметика", "Pardoz vositalari"), price: 50, count: 4 },
-    { title: "Asus Laptop", price: 100, count: 5 },
+    { title: t("Asus Laptop", "Ноутбук Asus", "Asus noutbuki"), price: 100, count: 5 },
     { title: "iPhone X", price: 1000, count: 4 },
   ];
   const total = rows.reduce((sum, row) => sum + row.count * row.price, 0);

@@ -2,6 +2,7 @@ import { type FormEvent } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { usePreferences } from "@/contexts/Preferences";
 import { palettes, productImages, type Product } from "@/data/products";
+import { categoryName, paletteNames, productName } from "./productLabels";
 
 type Props = {
   product?: Product;
@@ -11,18 +12,23 @@ type Props = {
 
 function ProductEditor({ product, onClose, onSave }: Props) {
   const { t } = usePreferences();
+  const name = product && productName(product, t);
+  const category = product && categoryName(product.category, t);
+  const colors = paletteNames(t);
 
   function saveProduct(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const image = data.get("image") as Product["images"][number];
     const images = product?.images ?? [];
+    const enteredName = String(data.get("name")).trim();
+    const enteredCategory = String(data.get("category")).trim();
     onSave({
       id: product?.id ?? crypto.randomUUID(),
-      name: String(data.get("name")).trim(),
+      name: product && enteredName === name ? product.name : enteredName,
       price: Number(data.get("price")),
       stock: Number(data.get("stock")),
-      category: String(data.get("category")).trim(),
+      category: product && enteredCategory === category ? product.category : enteredCategory,
       colors: data.get("colors") as Product["colors"],
       images: [image, ...images.filter((item) => item !== image)],
       favorite: product?.favorite ?? false,
@@ -57,11 +63,11 @@ function ProductEditor({ product, onClose, onSave }: Props) {
         </DialogTitle>
         <DialogContent>
           <TextField
-            required fullWidth margin="normal" name="name" defaultValue={product?.name}
+            required fullWidth margin="normal" name="name" defaultValue={name}
             label={t("Product name", "Название товара", "Mahsulot nomi")}
             slotProps={{ htmlInput: { pattern: ".*\\S.*", maxLength: 100 } }}
           />
-          <div className="flex gap-3">
+          <div className="flex flex-col min-[420px]:flex-row min-[420px]:gap-3">
             <TextField
               required fullWidth margin="normal" name="price" type="number" defaultValue={product?.price}
               label={t("Price ($)", "Цена ($)", "Narx ($)")}
@@ -74,7 +80,7 @@ function ProductEditor({ product, onClose, onSave }: Props) {
             />
           </div>
           <TextField
-            required fullWidth margin="normal" name="category" defaultValue={product?.category}
+            required fullWidth margin="normal" name="category" defaultValue={category}
             label={t("Category", "Категория", "Turkum")}
             slotProps={{ htmlInput: { pattern: ".*\\S.*", maxLength: 60 } }}
           />
@@ -85,27 +91,29 @@ function ProductEditor({ product, onClose, onSave }: Props) {
           >
             {Object.entries(images).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </TextField>
-          <div className="mt-3">
-            <p className="mb-2 text-sm">{t("Available colors", "Доступные цвета", "Mavjud ranglar")}</p>
+          <fieldset className="mt-3">
+            <legend className="mb-2 text-sm">{t("Available colors", "Доступные цвета", "Mavjud ranglar")}</legend>
             <div className="flex flex-wrap gap-2">
-              {Object.entries(palettes).map(([key, src]) => (
+              {(Object.keys(palettes) as Product["colors"][]).map(key => (
                 <label key={key} className="relative flex h-10 items-center">
                   <input
                     type="radio" name="colors" value={key}
                     className="peer absolute opacity-0"
                     defaultChecked={(product?.colors ?? "gray") === key}
                   />
-                  <span className="cursor-pointer rounded-lg border-2 border-transparent p-2 peer-checked:border-clr-3 peer-focus-visible:outline">
-                    <img className="!h-5 !w-auto" src={src} alt={key} />
+                  <span className="cursor-pointer rounded-lg border-2 border-transparent bg-white p-2 peer-checked:border-[var(--accent-text)] peer-focus-visible:outline peer-focus-visible:outline-offset-2">
+                    <img className="!h-5 !w-auto" src={palettes[key]} alt={colors[key]} />
                   </span>
                 </label>
               ))}
             </div>
-          </div>
+          </fieldset>
         </DialogContent>
         <DialogActions>
-          <Button onClick={onClose}>{t("Cancel", "Отмена", "Bekor qilish")}</Button>
-          <Button type="submit" variant="contained">{t("Save", "Сохранить", "Saqlash")}</Button>
+          <Button color="inherit" onClick={onClose}>{t("Cancel", "Отмена", "Bekor qilish")}</Button>
+          <Button type="submit" variant="contained" sx={{ bgcolor: "#245cca", color: "white" }}>
+            {t("Save", "Сохранить", "Saqlash")}
+          </Button>
         </DialogActions>
       </form>
     </Dialog>

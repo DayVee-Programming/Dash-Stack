@@ -11,7 +11,7 @@
     margin-bottom: 30px;
     border-radius: 14px;
     color: white;
-    background: var(--accent);
+    background: #265dcc;
     box-shadow: var(--elevation);
     line-height: 30px;
 
@@ -26,9 +26,7 @@
         url("../images/products/pattern.svg") center -131px / 102.1% auto no-repeat;
     }
 
-    & > div {
-      flex: 1;
-    }
+    & > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
     & h2 {
       max-width: 490px;
@@ -41,6 +39,7 @@
 
     & a {
       margin-top: 30px;
+      color: #311800;
     }
   }
 
@@ -348,7 +347,8 @@ html[data-theme="dark"] {
   .order-status { color:color-mix(in srgb, var(--status-bg) 40%, white); }
   .order-filter-reset { color:#ff8298; }
   .order-filters img:not(.order-filter-reset img), .inventory-search img { filter:invert(1); }
-  .commerce-actions img { filter:invert(.88) hue-rotate(180deg); }
+  .commerce-actions img { filter:invert(1) hue-rotate(180deg) brightness(1.4); }
+  .inventory-colors { background: white; border-radius: 12px; padding: 2px; box-sizing: content-box; }
 }
 
 @media(max-width: 767px) {

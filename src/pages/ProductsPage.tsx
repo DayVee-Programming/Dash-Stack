@@ -48,7 +48,7 @@ function ProductsPage() {
             <div aria-live="polite">
               <p>{t("September 12–22", "12–22 сентября", "12–22 sentabr")}</p>
               <h2>{promotion.title}<br />{promotion.subtitle}</h2>
-              <p className="opacity-80">{promotion.description}</p>
+              <p>{promotion.description}</p>
             </div>
             <a
               href="#products"

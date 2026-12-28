@@ -4,6 +4,7 @@ import { usePreferences } from "@/contexts/Preferences";
 import ProductCard from "@/components/cards/ProductCard";
 import ProductEditor from "./ProductEditor";
 import { useCatalog } from "./useCatalog";
+import { matchesProduct } from "./productLabels";
 import type { Product } from "@/data/products";
 
 function ProductGrid({ favorites = false }: { favorites?: boolean }) {
@@ -15,7 +16,7 @@ function ProductGrid({ favorites = false }: { favorites?: boolean }) {
   const visibleProducts = products
     .filter((product) => favorites
       ? product.favorite
-      : product.name.toLowerCase().includes(search.toLowerCase()))
+      : matchesProduct(product, search, t))
     .sort((a, b) => Number(b.id.startsWith("watch-")) - Number(a.id.startsWith("watch-")));
 
   return (
@@ -26,10 +27,10 @@ function ProductGrid({ favorites = false }: { favorites?: boolean }) {
     >
       {search && (
         <div className="col-span-full flex flex-wrap justify-between gap-2">
-          <p>
+          <p className="min-w-0 [overflow-wrap:anywhere]">
             {t("Search results for", "Результаты поиска", "Qidiruv natijalari")}: <b>{search}</b>
           </p>
-          <Link className="text-[var(--accent)]" to="/products">
+          <Link className="text-[var(--accent-text)]" to="/products">
             {t("View all products", "Все товары", "Barcha mahsulotlar")}
           </Link>
         </div>

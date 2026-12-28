@@ -1,9 +1,9 @@
-import { useContext, useState, type MouseEvent } from "react";
+import { useContext, useEffect, useRef, useState, type MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { Menu, MenuItem, Tooltip } from "@mui/material";
+import { Menu, MenuItem, ListSubheader, Tooltip } from "@mui/material";
 import {
   Bell, Check, ChevronDown, Languages, LogOut, Menu as MenuIcon,
-  Moon, Search, Settings, Sun, X,
+  Mail, Moon, Search, Settings, ShoppingBag, Sun, UserPlus, X,
 } from "lucide-react";
 import { AppContext } from "@/contexts/AppContext";
 import { languages, usePreferences, type Language } from "@/contexts/Preferences";
@@ -20,7 +20,9 @@ export default function MainHeader() {
   const [menu, setMenu] = useState<{ name: MenuName; anchor: HTMLElement } | null>(null);
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState("");
-  const [read, setRead] = useStoredState("dashstack.notificationsRead", false);
+  const searchButton = useRef<HTMLButtonElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const [read, setRead] = useStoredState<boolean | string[]>("dashstack.notificationsRead", false);
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const themeLabel = theme === "dark"
@@ -31,10 +33,22 @@ export default function MainHeader() {
     !!page.route && page.route !== "/logout" &&
     page.name.toLowerCase().includes(query.trim().toLowerCase()));
   const notifications = [
-    ["/orders", t("New order received", "Получен новый заказ", "Yangi buyurtma keldi")],
-    ["/team", t("New team member", "Новый участник команды", "Jamoaga yangi a’zo qo‘shildi")],
-    ["/inbox", t("New message", "Новое сообщение", "Yangi xabar")],
+    { path: "/orders", icon: ShoppingBag, title: t("Orders", "Заказы", "Buyurtmalar"),
+      detail: t("New order received", "Получен новый заказ", "Yangi buyurtma keldi") },
+    { path: "/team", icon: UserPlus, title: t("Team", "Команда", "Jamoa"),
+      detail: t("New team member", "Новый участник команды", "Jamoaga yangi a’zo qo‘shildi") },
+    { path: "/inbox", icon: Mail, title: t("Inbox", "Входящие", "Kiruvchi"),
+      detail: t("New message", "Новое сообщение", "Yangi xabar") },
   ];
+  // Older demos stored one boolean for the whole menu.
+  const readPaths = new Set(Array.isArray(read) ? read : []);
+  const unread = notifications.filter(({ path }) => read !== true && !readPaths.has(path));
+  const notificationTitle = t("Notifications", "Уведомления", "Bildirishnomalar");
+
+  useEffect(() => {
+    if (searching) searchInput.current?.focus();
+  }, [searching]);
+
   function open(name: MenuName) {
     return (event: MouseEvent<HTMLButtonElement>) => setMenu({ name, anchor: event.currentTarget });
   }
@@ -50,18 +64,20 @@ export default function MainHeader() {
     navigate(path);
   }
 
-  function searchProducts() {
-    const target = ["/orders", "/products/stock", "/favorites"].includes(pathname) ? pathname : "/products";
-    visit(target + "?q=" + encodeURIComponent(query.trim()));
+  function dismissSearch() {
+    closeSearch();
+    searchButton.current?.focus();
   }
 
+  const suffix = "?q=" + encodeURIComponent(query.trim());
+  const orderSearch = pathname === "/orders";
   return (
     <header className="topbar">
       <button className="icon-btn" aria-label={t("Menu", "Меню", "Menyu")}
         onClick={() => breakpoints[768] ? setIsMainDrawerOpen(true) : setIsMainSidebarCollapsed(prev => !prev)}>
         <MenuIcon />
       </button>
-      <button className="icon-btn small-search" aria-label={search} onClick={() => setSearching(true)}>
+      <button ref={searchButton} className="icon-btn small-search" aria-label={search} onClick={() => setSearching(true)}>
         <Search />
       </button>
       <form role="search" className={`top-search ${searching ? "expanded" : ""}`}
@@ -70,22 +86,25 @@ export default function MainHeader() {
           e.preventDefault();
           if (!query.trim()) return;
           if (matches[0]?.route) visit(matches[0].route);
-          else searchProducts();
+          else visit((orderSearch ? "/orders" : "/products") + suffix);
         }}
-        onKeyDown={e => { if (e.key === "Escape") closeSearch(); }}>
+        onKeyDown={e => { if (e.key === "Escape") dismissSearch(); }}>
         <Search />
         <input aria-label={search} placeholder={search} value={query}
-          ref={input => { if (searching) input?.focus(); }}
+          ref={searchInput}
           onChange={e => setQuery(e.target.value)} />
-        {searching && <button type="button" onClick={closeSearch} aria-label={t("Close", "Закрыть", "Yopish")}><X /></button>}
+        {searching && <button type="button" onClick={dismissSearch} aria-label={t("Close", "Закрыть", "Yopish")}><X /></button>}
         {query.trim() && (
           <div className="panel search-results">
             {matches.map(page => (
               <button type="button" key={page.route} onClick={() => visit(page.route)}>{page.name}</button>
             ))}
-            <button type="button" onClick={searchProducts}>
+            <button type="button" onClick={() => visit("/products" + suffix)}>
               {t("Search catalog", "Искать в каталоге", "Katalogdan qidirish")} “{query}”
             </button>
+            {orderSearch && <button type="button" onClick={() => visit("/orders" + suffix)}>
+              {t("Search orders", "Искать в заказах", "Buyurtmalardan qidirish")} “{query}”
+            </button>}
           </div>
         )}
       </form>
@@ -96,9 +115,11 @@ export default function MainHeader() {
             {theme === "dark" ? <Sun /> : <Moon />}
           </button>
         </Tooltip>
-        <button className="icon-btn bell" aria-label={t("Notifications", "Уведомления", "Bildirishnomalar")}
+        <button className="icon-btn bell" aria-label={unread.length ? `${notificationTitle} (${unread.length})` : notificationTitle}
+          aria-haspopup="menu"
+          aria-expanded={menu?.name === "notifications"}
           onClick={open("notifications")}>
-          <Bell />{!read && <span>{notifications.length}</span>}
+          <Bell />{unread.length > 0 && <span>{unread.length}</span>}
         </button>
         <button className="language-picker" aria-label={t("Language", "Язык", "Til")} onClick={open("language")}>
           <Languages /><span>{languages[language]}</span><ChevronDown />
@@ -126,10 +147,22 @@ export default function MainHeader() {
             <LogOut />{t("Logout", "Выйти", "Chiqish")}
           </MenuItem>,
         ]}
-        {menu?.name === "notifications" && notifications.map(([path, label]) => (
-          <MenuItem key={path} onClick={() => { setRead(true); visit(path); }}>{label}</MenuItem>
+        {menu?.name === "notifications" && (
+          <ListSubheader className="notification-title">{notificationTitle}</ListSubheader>
+        )}
+        {menu?.name === "notifications" && notifications.map(({ path, icon: Icon, title, detail }) => (
+          <MenuItem key={path} className="notification-item" onClick={() => {
+            if (read !== true && !readPaths.has(path)) setRead([...readPaths, path]);
+            visit(path);
+          }}>
+            <span className="notification-icon"><Icon /></span>
+            <span>{title}<small>{detail}</small></span>
+            {unread.some(item => item.path === path) && (
+              <span className="unread-dot"><span className="sr-only">{t("Unread", "Не прочитано", "O‘qilmagan")}</span></span>
+            )}
+          </MenuItem>
         ))}
-        {menu?.name === "notifications" && !read && (
+        {menu?.name === "notifications" && unread.length > 0 && (
           <MenuItem onClick={() => { setRead(true); setMenu(null); }}>
             <Check />{t("Mark all as read", "Прочитать все", "Barchasini o‘qish")}
           </MenuItem>

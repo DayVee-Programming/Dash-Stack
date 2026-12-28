@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router";
 import { usePreferences } from "@/contexts/Preferences";
 import { useCatalog } from "@/features/commerce/useCatalog";
+import { productName } from "@/features/commerce/productLabels";
 import { productImages } from "@/data/products";
 import { uzMonths } from "@/utils/dates";
 
@@ -44,15 +45,15 @@ function FeaturedProduct() {
               onClick={() => setPosition((position + featured.length - 1) % featured.length)}>
               <ChevronLeft />
             </button>
-            <img alt={current.name} src={productImages[current.images[0]]} />
+            <img alt="" src={productImages[current.images[0]]} />
             <button className="icon-btn" disabled={featured.length === 1}
               aria-label={t("Next product", "Следующий товар", "Keyingi mahsulot")}
               onClick={() => setPosition((position + 1) % featured.length)}>
               <ChevronRight />
             </button>
           </div>
-          <Link to={"/products?q=" + encodeURIComponent(current.name)} aria-live="polite">
-            {current.name}
+          <Link to={"/products?q=" + encodeURIComponent(productName(current, t))} aria-live="polite">
+            {productName(current, t)}
             <strong>{current.price.toLocaleString(locale, { style: "currency", currency: "USD" })}</strong>
           </Link>
         </>
@@ -70,7 +71,8 @@ const monthlySales = [
 export default function AnalyticsContent() {
   const { t, locale, theme } = usePreferences();
   const [month, setMonth] = useState(9);
-  const start = new Date(2025, month - 11, 1);
+  const endYear = 2025;
+  const months = Array.from({ length: 12 }, (_, i) => new Date(endYear, month - 11 + i, 1));
   const revenue = t("Revenue", "Выручка", "Daromad");
   const sales = t("Sales", "Продажи", "Savdo");
   const profit = t("Profit", "Прибыль", "Foyda");
@@ -85,10 +87,16 @@ export default function AnalyticsContent() {
   const ringOptions = { ...options, cutout: "75%" } satisfies ChartConfiguration<"doughnut">["options"];
   const monthName = (index: number) => locale.startsWith("uz")
     ? uzMonths[index]
-    : new Date(2025, index, 1).toLocaleString(locale, { month: "long" });
+    : new Date(endYear, index, 1).toLocaleString(locale, { month: "long" });
 
-  const labels = Array.from({ length: 12 }, (_, i) => monthName((start.getMonth() + i) % 12).slice(0, 3));
-  const series = monthlySales.map(values => labels.map((_, i) => values[(i + month) % 12]));
+  const labels = months.map(date => monthName(date.getMonth()).slice(0, 3));
+  const series = monthlySales.map(values => months.map(date => values[date.getMonth()]));
+  const comparison = months.slice(-6);
+  function period(offset: number) {
+    const first = comparison[0].getFullYear() - offset;
+    const last = endYear - offset;
+    return first === last ? String(last) : `${first}–${last}`;
+  }
   const returning = 1420 + (month - 9) * 43;
   const fresh = 34249 + (month - 9) * 239;
 
@@ -143,7 +151,7 @@ export default function AnalyticsContent() {
           <Graph label={analysis} config={{
             type: "bar",
             data: { labels: labels.slice(-6), datasets: [1,2].map(index => ({
-              label: String(start.getFullYear() + 1 - index), data: series[index].slice(-6),
+              label: period(index - 1), data: series[index].slice(-6),
               backgroundColor: index === 1 ? "#4880ff" : "#00b69b", borderRadius: 7, maxBarThickness: 10,
             })) },
             options: { ...options, scales: {
@@ -151,7 +159,7 @@ export default function AnalyticsContent() {
               y: { beginAtZero: true, ticks: { color: tickColor }, grid: { color: "#95a4ba30" } },
             } },
           }} />
-          <div className="chart-key customers-key"><span>{start.getFullYear()}</span><span>{start.getFullYear()-1}</span></div>
+          <div className="chart-key customers-key"><span>{period(0)}</span><span>{period(1)}</span></div>
         </section>
       </div>
     </div>

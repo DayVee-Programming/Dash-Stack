@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { usePreferences } from "@/contexts/Preferences";
+import { productName } from "@/features/commerce/productLabels";
 import { productImages, type Product } from "@/data/products";
 import previous from "@/assets/images/products/prev.svg";
 import next from "@/assets/images/products/next.svg";
@@ -18,7 +19,8 @@ type Props = {
 function ProductCard({ product, onEdit, onFavorite }: Props) {
   const { t, locale } = usePreferences();
   const [image, setImage] = useState(0);
-  const { name, price, images, rating, reviews, favorite } = product;
+  const { price, images, rating, reviews, favorite } = product;
+  const name = productName(product, t);
 
   function changeImage(step: number) {
     setImage((current) => (current + step + images.length) % images.length);
@@ -55,7 +57,7 @@ function ProductCard({ product, onEdit, onFavorite }: Props) {
         <div className="flex w-full justify-between gap-2">
           <div className="min-w-0">
             <h2 className="break-words text-lg font-bold leading-5">{name}</h2>
-            <p className="mt-2 break-words font-bold leading-5 text-[var(--accent)]">
+            <p className="mt-2 break-words font-bold leading-5 text-[var(--accent-text)]">
               {price.toLocaleString(locale, { style: "currency", currency: "USD" })}
             </p>
           </div>
