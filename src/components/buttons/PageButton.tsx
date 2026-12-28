@@ -6,10 +6,10 @@ import { NavLink } from "react-router";
 
 export type PageButtonProps = {
   page: Page;
-  styles: string;
+  styles?: string;
 };
 
-const PageButton: FC<PageButtonProps> = ({ page, styles }) => {
+const PageButton: FC<PageButtonProps> = ({ page, styles = "" }) => {
   const { isMainSidebarCollapsed, breakpoints } = useContext(AppContext);
 
   return (
