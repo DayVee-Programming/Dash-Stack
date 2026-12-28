@@ -27,7 +27,8 @@ export default function MainHeader() {
     ? t("Light mode", "Светлая тема", "Yorug‘ rejim")
     : t("Dark mode", "Тёмная тема", "Tungi rejim");
   const search = t("Search", "Поиск", "Qidirish");
-  const matches = pages.filter(page => page.route && page.route !== "/logout" &&
+  const matches = pages.filter((page): page is typeof page & { route: string } =>
+    !!page.route && page.route !== "/logout" &&
     page.name.toLowerCase().includes(query.trim().toLowerCase()));
   const notifications = [
     ["/orders", t("New order received", "Получен новый заказ", "Yangi buyurtma keldi")],
@@ -68,7 +69,7 @@ export default function MainHeader() {
         onSubmit={e => {
           e.preventDefault();
           if (!query.trim()) return;
-          if (matches.length) visit(matches[0].route!);
+          if (matches[0]?.route) visit(matches[0].route);
           else searchProducts();
         }}
         onKeyDown={e => { if (e.key === "Escape") closeSearch(); }}>
@@ -80,7 +81,7 @@ export default function MainHeader() {
         {query.trim() && (
           <div className="panel search-results">
             {matches.map(page => (
-              <button type="button" key={page.route} onClick={() => visit(page.route!)}>{page.name}</button>
+              <button type="button" key={page.route} onClick={() => visit(page.route)}>{page.name}</button>
             ))}
             <button type="button" onClick={searchProducts}>
               {t("Search catalog", "Искать в каталоге", "Katalogdan qidirish")} “{query}”

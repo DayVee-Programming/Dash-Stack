@@ -1,4 +1,6 @@
-import ArrowDownImage from "@/components/images/ArrowDownImage";
+import { dateFormatter } from "@/utils/dates";
+import { usePreferences } from "@/contexts/Preferences";
+import { useState } from "react";
 import {
   Paper,
   Table,
@@ -50,42 +52,61 @@ const data = [
 ];
 
 const DealsCard = () => {
+  const { t, locale } = usePreferences();
+  const [month, setMonth] = useState("all");
+  const title = t("Deals Details", "Детали сделок", "Bitim tafsilotlari");
+  const statuses: Record<string, string> = {
+    Delivered: t("Delivered", "Доставлено", "Yetkazildi"),
+    Pending: t("Pending", "Ожидает", "Kutilmoqda"),
+    Rejected: t("Rejected", "Отклонено", "Rad etildi"),
+  };
+  const headerLabels = [
+    t("Product Name", "Товар", "Mahsulot"),
+    t("Location", "Адрес", "Manzil"),
+    t("Date - Time", "Дата и время", "Sana va vaqt"),
+    t("Piece", "Количество", "Soni"),
+    t("Amount", "Сумма", "Summa"),
+    t("Status", "Статус", "Holat"),
+  ];
+  const months = [...new Set(data.map(row => row.date.slice(3, 10)))];
+  const rows = data.filter(row => month === "all" || row.date.slice(3, 10) === month);
+  const formatMonth = (key: string) => {
+    const [number, year] = key.split(".");
+    return dateFormatter(locale, { month: "long", year: "numeric" }).format(new Date(+year, +number - 1, 1));
+  };
   return (
     <div className="deals-card">
       <div className="deals-card-heading">
-        <h2 className="deals-card-heading-title">Deals Details</h2>
+        <h2 className="deals-card-heading-title">{title}</h2>
         <div className="select">
-          <span className="select-span">October</span>
-          <ArrowDownImage />
+          <select aria-label={t("Month", "Месяц", "Oy")} value={month} onChange={e => setMonth(e.target.value)}>
+            <option value="all">{t("All months", "Все месяцы", "Barcha oylar")}</option>
+            {months.map(key => <option key={key} value={key}>{formatMonth(key)}</option>)}
+          </select>
         </div>
       </div>
       <TableContainer className="table-container" component={Paper}>
-        <Table className="table" sx={{ minWidth: 600 }} aria-label="Deals Details">
+        <Table className="table" sx={{ minWidth: 600 }} aria-label={title}>
           <TableHead>
             <TableRow>
-              <TableCell>Product Name</TableCell>
-              <TableCell>Location</TableCell>
-              <TableCell>Date - Time</TableCell>
-              <TableCell>Piece</TableCell>
-              <TableCell>Amount</TableCell>
-              <TableCell>Status</TableCell>
+              {headerLabels.map(label => <TableCell key={label}>{label}</TableCell>)}
             </TableRow>
           </TableHead>
           <TableBody>
-            {data.map((row, i) => (
-              <TableRow key={i} sx={{ "&:last-child td, &:last-child th": { border: 0 } }}>
+            {rows.map(row => (
+              <TableRow key={row.date} sx={{ "&:last-child td, &:last-child th": { border: 0 } }}>
                 <TableCell component="th" scope="row">
                   <figure className="profile">
                     <ProductImage />
                   </figure>
                   <span className="profile-span">{row.name}</span>
                 </TableCell>
-                <TableCell>{row.location}</TableCell>
-                <TableCell>{row.date}</TableCell>
-                <TableCell>{row.piece}</TableCell>
-                <TableCell>{row.amount}</TableCell>
-                <TableCell>
-                  <span className={`status ${row.status}`}>{row.status}</span>
+                <TableCell data-label={headerLabels[1]}>{row.location}</TableCell>
+                <TableCell data-label={headerLabels[2]}>{row.date}</TableCell>
+                <TableCell data-label={headerLabels[3]}>{row.piece}</TableCell>
+                <TableCell data-label={headerLabels[4]}>{row.amount}</TableCell>
+                <TableCell data-label={headerLabels[5]}>
+                  <span className={`status ${row.status}`}>{statuses[row.status]}</span>
                 </TableCell>
               </TableRow>
             ))}

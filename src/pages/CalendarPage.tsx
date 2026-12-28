@@ -1,3 +1,4 @@
+import { dateFormatter } from "@/utils/dates";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import PageContent from "@/components/contents/PageContent";
@@ -44,7 +45,7 @@ export default function CalendarPage() {
     .filter((event) => event.start <= dateKey(end) && event.end >= dateKey(start))
     .sort((a, b) => a.start.localeCompare(b.start) || a.time.localeCompare(b.time));
 
-  const formatter = new Intl.DateTimeFormat(locale, {
+  const formatter = dateFormatter(locale, {
     year: "numeric", month: "long", day: month ? undefined : "numeric",
   });
   const title = week ? formatter.formatRange(start, end) : formatter.format(selected);

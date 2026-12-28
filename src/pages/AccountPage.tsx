@@ -10,7 +10,7 @@ type Props = { mode: "login" | "register" | "logout" };
 export default function AccountPage({ mode }: Props) {
   const { t, language, setLanguage } = usePreferences();
   const [, setSignedOut] = useStoredState("dashstack.signedOut", false);
-  const [, setSettings] = useStoredState("dashstack.settings", defaultSettings);
+  const [settings, setSettings] = useStoredState("dashstack.settings", defaultSettings);
   const [visible, setVisible] = useState(false);
   const [help, setHelp] = useState(false);
   const navigate = useNavigate();
@@ -39,6 +39,7 @@ export default function AccountPage({ mode }: Props) {
           onChange={e => setLanguage(e.target.value as Language)}>
           {Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
         </select>
+        <p className="account-brand">{settings.siteName}</p>
         <h1>{logout ? signOut : register
           ? t("Create an Account", "Создайте аккаунт", "Hisob yarating")
           : t("Login to Account", "Вход в аккаунт", "Hisobga kirish")}</h1>
@@ -88,6 +89,7 @@ export default function AccountPage({ mode }: Props) {
             <Link to={register ? "/login" : "/register"}>{register ? login : signup}</Link>
           </p>
         )}
+        <small className="text-center text-[var(--muted)]">{settings.copyright}</small>
       </form>
     </main>
   );

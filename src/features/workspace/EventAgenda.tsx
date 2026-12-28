@@ -1,3 +1,4 @@
+import { dateFormatter } from "@/utils/dates";
 import { useState } from "react";
 import { usePreferences } from "@/contexts/Preferences";
 import { dateFromKey, eventName, type CalendarEvent } from "./events";
@@ -12,7 +13,7 @@ type AgendaProps = {
 export default function EventAgenda({ events, onAdd, onEdit }: AgendaProps) {
   const { t, locale } = usePreferences();
   const [expanded, setExpanded] = useState(false);
-  const dates = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" });
+  const dates = dateFormatter(locale, { month: "short", day: "numeric" });
   const times = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" });
   const visible = expanded ? events : events.slice(0, 4);
   const all = events.length > 4;

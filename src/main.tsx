@@ -13,10 +13,10 @@ import { createBrowserRouter, RouterProvider } from "react-router";
 import { ToastContainer } from "react-toastify";
 import NotFoundPage from "@/pages/NotFoundPage.tsx";
 import DefaultPage from "@/pages/DefaultPage";
-import HomeContent from "./components/contents/HomeContent";
 import { Analytics } from "@vercel/analytics/react";
 import { AppContextProvider } from "@/contexts/AppContextProvider";
 
+const HomeContent = lazy(() => import("@/components/contents/HomeContent"));
 const ProductsPage = lazy(() => import("@/pages/ProductsPage"));
 const FavoritesPage = lazy(() => import("@/pages/FavoritesPage"));
 const InboxPage = lazy(() => import("@/pages/InboxPage"));
@@ -32,6 +32,7 @@ const PricingPage = lazy(() => import("@/pages/PricingPage"));
 const UiPage = lazy(() => import("@/pages/UiPage"));
 const InvoicePage = lazy(() => import("@/pages/InvoicePage"));
 
+const localPreview = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
 const router = createBrowserRouter([
   {
     path: "/",
@@ -78,7 +79,7 @@ createRoot(document.getElementById("root")!).render(
       <AppContextProvider>
         <RouterProvider router={router} />
         <ToastContainer />
-        <Analytics />
+        {!localPreview && <Analytics />}
       </AppContextProvider>
     </PreferencesProvider>
   </StrictMode>

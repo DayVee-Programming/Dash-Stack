@@ -1,16 +1,12 @@
+import { useContext, useEffect, Suspense } from "react";
+import { Navigate, Outlet, useLocation } from "react-router";
+import { Drawer, LinearProgress } from "@mui/material";
 import MainHeader from "@/components/headers/MainHeader";
 import DocumentMetadata from "@/components/contents/DocumentMetadata";
-import { Navigate } from "react-router";
 import { useStoredState } from "@/utils/useStoredState";
-import { Suspense, useEffect } from "react";
-import { LinearProgress } from "@mui/material";
-import { useLocation } from "react-router";
 import MainDrawer from "@/components/drawers/MainDrawer";
 import MainSidebar from "@/components/sidebars/MainSidebar";
 import { AppContext } from "@/contexts/AppContext";
-import { Drawer } from "@mui/material";
-import { useContext } from "react";
-import { Outlet } from "react-router";
 
 const DefaultPage = () => {
   const { isMainSidebarOpen, isMainDrawerOpen, setIsMainDrawerOpen } = useContext(AppContext);
@@ -43,7 +39,6 @@ const DefaultPage = () => {
           <MainDrawer />
         </Drawer>
 
-        {/* Main content */}
         <main className="min-w-0">
           <MainHeader />
           <Suspense fallback={<LinearProgress />}>

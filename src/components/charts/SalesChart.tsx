@@ -1,3 +1,4 @@
+import { usePreferences } from "@/contexts/Preferences";
 import { useRef, useEffect } from "react";
 import {
   Chart,
@@ -30,6 +31,12 @@ const labels = ["5k", "10k", "15k", "20k", "25k", "30k", "35k", "40k", "45k", "5
 const data = [20, 50, 35, 85, 50, 50, 15, 20, 45, 55, 45, 60];
 
 export default function SalesChart() {
+  const { t, theme } = usePreferences();
+  const title = t("Sales Details", "Динамика продаж", "Savdo tafsilotlari");
+  const sales = t("Sales", "Продажи", "Savdo");
+  const textColor = theme === "dark" ? "#f7f9ff" : "#202224";
+  const axisColor = theme === "dark" ? "#bdc9dd" : "#646669";
+
   // Variables
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const chartRef = useRef<Chart | null>(null);
@@ -51,7 +58,7 @@ export default function SalesChart() {
         labels,
         datasets: [
           {
-            label: "pcs.",
+            label: sales,
             data,
             fill: true,
             tension: 0.35,
@@ -62,7 +69,7 @@ export default function SalesChart() {
               const ctx = context.chart.ctx;
               const gradient = ctx.createLinearGradient(0, 0, 0, context.chart.height);
               gradient.addColorStop(0, "rgba(67, 121, 238, 0.16)");
-              gradient.addColorStop(1, "rgba(255, 255, 255, 0.18");
+              gradient.addColorStop(1, "rgba(72, 128, 255, 0)");
               return gradient;
             },
           },
@@ -75,18 +82,19 @@ export default function SalesChart() {
           legend: {
             position: "top",
             align: "end",
+            labels: { color: textColor },
           },
           title: {
             display: true,
-            text: "Sales Details",
+            text: title,
             align: "start",
             padding: {
               top: 5,
               bottom: 20,
             },
-            color: "#202224",
+            color: textColor,
             font: {
-              family: '"Nunito Sans", sans-serif',
+              family: '"Nunito Sans Variable", sans-serif',
               weight: 700,
               size: 24,
             },
@@ -113,6 +121,7 @@ export default function SalesChart() {
           x: {
             display: true,
             title: { display: false },
+            ticks: { color: axisColor },
             grid: { display: false },
           },
           y: {
@@ -120,6 +129,7 @@ export default function SalesChart() {
             beginAtZero: true,
             ticks: {
               precision: 0,
+              color: axisColor,
               callback: function (value) {
                 return value + "%";
               },
@@ -133,11 +143,11 @@ export default function SalesChart() {
     return () => {
       chartRef.current?.destroy();
     };
-  }, []);
+  }, [title, sales, textColor, axisColor]);
 
   return (
     <div className="sales-chart">
-      <canvas ref={canvasRef} />
+      <canvas ref={canvasRef} role="img" aria-label={title} />
     </div>
   );
 }

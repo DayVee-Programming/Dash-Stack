@@ -1,3 +1,4 @@
+import { dateFormatter } from "@/utils/dates";
 import { usePreferences } from "@/contexts/Preferences";
 import { dateKey, eventName, type CalendarEvent } from "./events";
 
@@ -29,14 +30,14 @@ function weekBars(days: Date[], events: CalendarEvent[]) {
 export default function CalendarGrid({ days, events, selected, onAdd, onEdit }: Props) {
   const { locale, t } = usePreferences();
   const today = dateKey(new Date());
-  const format = new Intl.DateTimeFormat(locale, { dateStyle: "full" });
+  const format = dateFormatter(locale, { dateStyle: "full" });
   const weeks = Array.from({ length: days.length / 7 }, (_, i) => days.slice(i * 7, i * 7 + 7));
 
   return (
     <div className="dates-grid">
       <div className="calendar-weekdays">
         {days.slice(0, 7).map((day) => (
-          <span key={day.getDay()}>{day.toLocaleDateString(locale, { weekday: "short" })}</span>
+          <span key={day.getDay()}>{locale.startsWith("uz") ? ["Ya", "Du", "Se", "Cho", "Pa", "Ju", "Sha"][day.getDay()] : day.toLocaleDateString(locale, { weekday: "short" })}</span>
         ))}
       </div>
       {weeks.map((week) => {

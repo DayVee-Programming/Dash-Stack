@@ -1,3 +1,4 @@
+import { dateFormatter } from "@/utils/dates";
 import { useState, type FormEvent } from "react";
 import { Dialog, DialogTitle, DialogContent, DialogActions } from "@mui/material";
 import { Printer, Send } from "lucide-react";
@@ -28,7 +29,7 @@ export default function InvoicePage() {
   const title = t("Invoice", "Счёт", "Hisob-faktura");
   const items = rows.map(row => row.title + " × " + row.count + " — " + money.format(row.price * row.count));
   const date = (day: number, month: number) =>
-    new Date(2018, month - 1, day).toLocaleDateString(locale, { dateStyle: "medium" });
+    dateFormatter(locale, { dateStyle: "medium" }).format(new Date(2018, month - 1, day));
 
   function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

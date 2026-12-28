@@ -1,3 +1,4 @@
+import { uzMonths } from "@/utils/dates";
 import { usePreferences } from "@/contexts/Preferences";
 
 export type Filters = {
@@ -72,12 +73,6 @@ export const orders: Order[] = Array.from({ length: 78 }, (_, index) => {
     status: statuses[index % statuses.length],
   };
 });
-
-// Some browsers ship only the numeric month tokens for Uzbek (e.g. "M02").
-export const uzMonths = [
-  "yanvar", "fevral", "mart", "aprel", "may", "iyun",
-  "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr",
-];
 
 export function orderDate(date: string, language: string) {
   if (language === "uz") {

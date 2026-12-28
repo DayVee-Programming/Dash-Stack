@@ -1,3 +1,4 @@
+import { dateFormatter } from "@/utils/dates";
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@mui/material";
 import PageContent from "@/components/contents/PageContent";
@@ -49,7 +50,7 @@ export default function PricingPage() {
   const price = new Intl.NumberFormat(locale, {
     currency: "USD", style: "currency", currencyDisplay: "narrowSymbol",
   });
-  const trialEnds = active && new Date(active.expires).toLocaleDateString(locale, { dateStyle: "medium" });
+  const trialEnds = active && dateFormatter(locale, { dateStyle: "medium" }).format(new Date(active.expires));
   const start = t("Start Your 30 Day Free Trial", "Попробовать бесплатно на 30 дней", "30 kun bepul sinab ko‘rish");
   const switchPlan = t("Switch plan", "Сменить тариф", "Tarifni almashtirish");
   const end = t("End trial", "Завершить пробный период", "Sinov muddatini tugatish");

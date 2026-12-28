@@ -1,7 +1,8 @@
+import { uzMonths } from "@/utils/dates";
 import { useState } from "react";
 import { Popover } from "@mui/material";
 import { usePreferences } from "@/contexts/Preferences";
-import { emptyFilters, orderDate, useOrderLabels, uzMonths, type Filters } from "./orders";
+import { emptyFilters, orderDate, useOrderLabels, type Filters } from "./orders";
 import funnel from "./assets/filter.svg";
 import reset from "./assets/reset.svg";
 import down from "./assets/down.svg";

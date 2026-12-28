@@ -1,6 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Chart as ChartJS, ArcElement, BarElement, BarController, CategoryScale, LinearScale, PieController, DoughnutController, Tooltip } from "chart.js";
-import { useEffect, useRef } from "react";
 import { ListFilter, RotateCcw } from "lucide-react";
 import PageContent from "@/components/contents/PageContent";
 import { usePreferences } from "@/contexts/Preferences";
@@ -55,7 +54,7 @@ function ChartSample({ type, index }: { type: Kind; index: number }) {
 
   return (
     <div className="chart-sample">
-      <canvas ref={canvas} role="img" aria-label={value + " " + (index+1)} />
+      <canvas ref={canvas} role="img" aria-label={value + " " + (index + 1)} />
     </div>
   );
 }
