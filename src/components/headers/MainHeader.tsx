@@ -2,13 +2,14 @@ import { useContext, useEffect, useRef, useState, type MouseEvent } from "react"
 import { Link, useLocation, useNavigate } from "react-router";
 import { Menu, MenuItem, ListSubheader, Tooltip } from "@mui/material";
 import {
-  Bell, Check, ChevronDown, Languages, LogOut, Menu as MenuIcon,
+  Bell, Check, ChevronDown, KeyRound, Languages, LogOut, Menu as MenuIcon,
   Mail, Moon, Search, Settings, ShoppingBag, Sun, UserPlus, X,
 } from "lucide-react";
 import { AppContext } from "@/contexts/AppContext";
 import { languages, usePreferences, type Language } from "@/contexts/Preferences";
 import { useStoredState } from "@/utils/useStoredState";
 import { defaultSettings } from "@/data/settings";
+import ChangePasswordDialog from "@/features/account/ChangePasswordDialog";
 import avatar from "@/assets/images/people/1.webp";
 
 type MenuName = "notifications" | "language" | "profile";
@@ -21,6 +22,7 @@ export default function MainHeader() {
   const { t, language, setLanguage, theme, setTheme } = usePreferences();
   const [settings] = useStoredState("dashstack.settings", defaultSettings);
   const [menu, setMenu] = useState<{ name: MenuName; anchor: HTMLElement } | null>(null);
+  const [changingPassword, setChangingPassword] = useState(false);
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState("");
   const searchButton = useRef<HTMLButtonElement>(null);
@@ -130,7 +132,8 @@ export default function MainHeader() {
         <button className="language-picker" aria-label={t("Language", "Язык", "Til")} onClick={open("language")}>
           <Languages /><span>{languages[language]}</span><ChevronDown />
         </button>
-        <button className="profile-picker" onClick={open("profile")} aria-label={settings.name}>
+        <button className="profile-picker" onClick={open("profile")} aria-label={settings.name}
+          aria-haspopup="menu" aria-expanded={menu?.name === "profile"}>
           <img alt="" src={settings.logo || avatar} />
           <span>{settings.name}<small>{t("Admin", "Администратор", "Administrator")}</small></span>
           <ChevronDown />
@@ -148,6 +151,12 @@ export default function MainHeader() {
         {menu?.name === "profile" && [
           <MenuItem key="settings" component={Link} to="/settings" onClick={() => setMenu(null)}>
             <Settings />{t("Manage account", "Управление профилем", "Profilni boshqarish")}
+          </MenuItem>,
+          <MenuItem key="password" aria-haspopup="dialog" onClick={() => {
+            setMenu(null);
+            setChangingPassword(true);
+          }}>
+            <KeyRound />{t("Change Password", "Изменить пароль", "Parolni o‘zgartirish")}
           </MenuItem>,
           <MenuItem key="logout" component={Link} to="/logout" onClick={() => setMenu(null)}>
             <LogOut />{t("Logout", "Выйти", "Chiqish")}
@@ -174,6 +183,7 @@ export default function MainHeader() {
           </MenuItem>
         )}
       </Menu>
+      {changingPassword && <ChangePasswordDialog onClose={() => setChangingPassword(false)} />}
     </header>
   );
 }

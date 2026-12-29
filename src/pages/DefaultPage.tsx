@@ -3,7 +3,7 @@ import { Navigate, Outlet, useLocation } from "react-router";
 import { Drawer, LinearProgress } from "@mui/material";
 import MainHeader from "@/components/headers/MainHeader";
 import DocumentMetadata from "@/components/contents/DocumentMetadata";
-import { useStoredState } from "@/utils/useStoredState";
+import { useDemoAccount } from "@/features/account/useDemoAccount";
 import MainDrawer from "@/components/drawers/MainDrawer";
 import MainSidebar from "@/components/sidebars/MainSidebar";
 import { AppContext } from "@/contexts/AppContext";
@@ -12,7 +12,7 @@ const DefaultPage = () => {
   const { isMainSidebarOpen, isMainDrawerOpen, setIsMainDrawerOpen } = useContext(AppContext);
 
   const { pathname } = useLocation();
-  const [signedOut] = useStoredState("dashstack.signedOut", false);
+  const { signedOut } = useDemoAccount();
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
     setIsMainDrawerOpen(false);
