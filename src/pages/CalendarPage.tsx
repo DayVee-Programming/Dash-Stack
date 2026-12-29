@@ -1,3 +1,4 @@
+import { useListParams } from "@/utils/useListParams";
 import { dateFormatter } from "@/utils/dates";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
@@ -25,10 +26,25 @@ import "@/features/workspace/calendar.scss";
 export default function CalendarPage() {
   const { t, locale } = usePreferences();
   const [events, setEvents] = useStoredState("dashstack.events", sampleEvents);
-  const [view, setView] = useState<View>("month");
-  const [selected, setSelected] = useState(() => new Date());
-  const [editing, setEditing] = useState<CalendarEvent | null>(null);
+  const { params, update } = useListParams();
   const [preview, setPreview] = useState<{ event: CalendarEvent; anchor: HTMLButtonElement } | null>(null);
+  const requestedView = params.get("view");
+  const view: View = requestedView === "week" || requestedView === "day" ? requestedView : "month";
+  const date = params.get("date") ?? "";
+  const parsed = dateFromKey(date);
+  const selected = /^[1-9]\d{3}-\d{2}-\d{2}$/.test(date) && dateKey(parsed) === date
+    ? parsed : new Date();
+  const editing = params.get("new") === "1"
+    ? newEvent(dateKey(selected))
+    : events.find(event => event.id === params.get("event"));
+
+  function setEditing(event: CalendarEvent | null) {
+    update({ event: event?.id || null, new: null });
+  }
+
+  function setSelected(day: Date) {
+    update({ date: dateKey(day), event: null, new: null });
+  }
 
   const month = view === "month";
   const week = view === "week";
@@ -64,7 +80,7 @@ export default function CalendarPage() {
   }
 
   function add(day: Date) {
-    setEditing(newEvent(dateKey(day)));
+    update({ new: "1", date: dateKey(day), event: null });
   }
 
   function save(entry: CalendarEvent) {
@@ -72,7 +88,6 @@ export default function CalendarPage() {
       ? list.map((event) => event.id === entry.id ? entry : event)
       : [...list, entry]);
     setSelected(dateFromKey(entry.start));
-    setEditing(null);
   }
 
   function remove() {
@@ -100,7 +115,7 @@ export default function CalendarPage() {
             </div>
             <div className="calendar-tabs">
               {(["day", "week", "month"] as const).map((mode) => (
-                <button key={mode} aria-pressed={view === mode} onClick={() => setView(mode)}>
+                <button key={mode} aria-pressed={view === mode} onClick={() => update({ view: mode === "month" ? null : mode })}>
                   {views[mode]}
                 </button>
               ))}
@@ -148,6 +163,7 @@ export default function CalendarPage() {
       )}
       {editing && (
         <EventEditor
+          key={editing.id}
           event={editing}
           onClose={() => setEditing(null)}
           onDelete={remove}

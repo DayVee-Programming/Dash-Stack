@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState, useSyncExternalStore, type SetStateAction } from "react";
+import { validateStoredState } from "./storedStateValidators";
 
 const memory = new Map<string, string>();
 
@@ -25,17 +26,20 @@ export function useStoredState<T>(key: string, initialValue: T | (() => T)) {
   const parse = useCallback((value: string | null): T => {
     if (value === null) return fallback;
     try {
-      return JSON.parse(value);
+      const saved = validateStoredState(key, JSON.parse(value));
+      return saved === undefined ? fallback : saved as T;
     } catch {
       return fallback;
     }
-  }, [fallback]);
+  }, [fallback, key]);
 
   const update = useCallback((action: SetStateAction<T>) => {
     const next = typeof action === "function"
       ? (action as (current: T) => T)(parse(read(key)))
       : action;
-    const value = JSON.stringify(next);
+    const valid = validateStoredState(key, next);
+    if (valid === undefined || (valid === null && next !== null)) return;
+    const value = JSON.stringify(valid);
     try {
       localStorage.setItem(key, value);
       memory.delete(key);

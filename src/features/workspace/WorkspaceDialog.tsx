@@ -1,7 +1,8 @@
+import { useMessages } from "@/locales";
+import ConfirmDialog from "@/ui/ConfirmDialog";
 import Dialog from "@mui/material/Dialog";
 import { Trash2, X } from "lucide-react";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
-import { usePreferences } from "@/contexts/Preferences";
 import "./workspace.scss";
 
 type WorkspaceDialogProps = {
@@ -21,7 +22,7 @@ export default function WorkspaceDialog({
   onDelete,
   busy,
 }: WorkspaceDialogProps) {
-  const { t } = usePreferences();
+  const msg = useMessages();
   const id = useId();
   const [confirm, setConfirm] = useState(false);
 
@@ -35,7 +36,7 @@ export default function WorkspaceDialog({
       <form className="workspace-form" onSubmit={submit}>
         <div className="workspace-form-header">
           <h2 id={id}>{title}</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label={t("Close", "Закрыть", "Yopish")}>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label={msg("common.close")}>
             <X size={20} />
           </button>
         </div>
@@ -46,33 +47,21 @@ export default function WorkspaceDialog({
               type="button"
               className="delete-record"
               onClick={() => setConfirm(true)}
-              aria-label={t("Delete", "Удалить", "O‘chirish")}
+              aria-label={msg("common.delete")}
             >
               <Trash2 size={18} />
             </button>
           )}
           <button type="button" className="secondary-btn" onClick={onClose}>
-            {t("Cancel", "Отмена", "Bekor qilish")}
+            {msg("common.cancel")}
           </button>
           <button type="submit" className="primary-btn" disabled={busy}>
-            {t("Save", "Сохранить", "Saqlash")}
+            {msg("common.save")}
           </button>
         </div>
       </form>
       {onDelete && confirm && (
-        <Dialog open onClose={() => setConfirm(false)} aria-label={t("Delete", "Удалить", "O‘chirish")}>
-          <div className="workspace-form">
-            <p>{t("Delete this item permanently?", "Удалить эту запись навсегда?", "Bu yozuv butunlay o‘chirilsinmi?")}</p>
-            <div className="workspace-actions">
-              <button className="secondary-btn" onClick={() => setConfirm(false)} autoFocus>
-                {t("Cancel", "Отмена", "Bekor qilish")}
-              </button>
-              <button className="primary-btn delete-confirm" onClick={onDelete}>
-                {t("Delete", "Удалить", "O‘chirish")}
-              </button>
-            </div>
-          </div>
-        </Dialog>
+        <ConfirmDialog title={msg("workspace.confirmDelete")} onCancel={() => setConfirm(false)} onConfirm={onDelete} />
       )}
     </Dialog>
   );

@@ -1,7 +1,7 @@
+import { useMessages } from "@/locales";
 import { useState } from "react";
 import { Dialog, DialogTitle } from "@mui/material";
 import { Archive, Check, Plus } from "lucide-react";
-import { usePreferences } from "@/contexts/Preferences";
 import { listByView, type FolderView, type Label, type Thread, type View } from "./mail";
 import inbox from "./assets/inbox.svg";
 import starred from "./assets/star-folder.svg";
@@ -21,24 +21,24 @@ type Props = {
 };
 
 export default function MailFolders({ threads, labels, view, changeView, createLabel, compose }: Props) {
-  const { t } = usePreferences();
+  const msg = useMessages();
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const folders: { id: FolderView; name: string; icon?: string }[] = [
-    { id: "inbox", name: t("Inbox", "Входящие", "Kiruvchi"), icon: inbox },
-    { id: "starred", name: t("Starred", "Избранное", "Yulduzchali"), icon: starred },
-    { id: "sent", name: t("Sent", "Отправленные", "Yuborilgan"), icon: sent },
-    { id: "draft", name: t("Draft", "Черновики", "Qoralama"), icon: draft },
-    { id: "spam", name: t("Spam", "Спам", "Spam"), icon: spam },
-    { id: "important", name: t("Important", "Важные", "Muhim"), icon: important },
-    { id: "bin", name: t("Bin", "Корзина", "Savat"), icon: bin },
+    { id: "inbox", name: msg("header.inbox"), icon: inbox },
+    { id: "starred", name: msg("inbox.starred"), icon: starred },
+    { id: "sent", name: msg("inbox.sent"), icon: sent },
+    { id: "draft", name: msg("inbox.draft"), icon: draft },
+    { id: "spam", name: msg("inbox.spam"), icon: spam },
+    { id: "important", name: msg("inbox.important"), icon: important },
+    { id: "bin", name: msg("inbox.bin"), icon: bin },
   ];
   if (view === "archive" || threads.some((thread) => thread.folder === "archive"))
-    folders.push({ id: "archive", name: t("Archive", "Архив", "Arxiv") });
+    folders.push({ id: "archive", name: msg("inbox.archive") });
 
-  const myEmail = t("My Email", "Моя почта", "Mening pochtam");
-  const label = t("Label", "Ярлык", "Yorliq");
-  const create = t("Create New Label", "Создать ярлык", "Yangi yorliq yaratish");
+  const myEmail = msg("inbox.myEmail");
+  const label = msg("inbox.label");
+  const create = msg("inbox.createNewLabel");
   const duplicate = labels.some((item) => item.name.toLowerCase() === name.trim().toLowerCase());
   const selected = Array.isArray(view) ? view : [];
 
@@ -70,7 +70,7 @@ export default function MailFolders({ threads, labels, view, changeView, createL
 
   return (
     <nav className="mail-folders panel" aria-label={myEmail}>
-      <button className="primary-btn" onClick={compose}><Plus size={14} />{t("Compose", "Написать", "Xat yozish")}</button>
+      <button className="primary-btn" onClick={compose}><Plus size={14} />{msg("compose.compose")}</button>
       {compact}
       <div className="mail-folders-desktop">
         <h2>{myEmail}</h2>
@@ -111,13 +111,13 @@ export default function MailFolders({ threads, labels, view, changeView, createL
             <input className="field" maxLength={36} autoFocus required value={name}
               onChange={(event) => setName(event.target.value)} />
           </label>
-          {duplicate && <p role="alert">{t("This label already exists.", "Такой ярлык уже есть.", "Bunday yorliq mavjud.")}</p>}
+          {duplicate && <p role="alert">{msg("inbox.thisLabelAlreadyExists")}</p>}
           <div className="mail-footer">
             <button type="button" className="secondary-btn" onClick={() => setCreating(false)}>
-              {t("Cancel", "Отмена", "Bekor qilish")}
+              {msg("common.cancel")}
             </button>
             <button type="submit" className="primary-btn" disabled={duplicate || !name.trim()}>
-              {t("Create", "Создать", "Yaratish")}
+              {msg("inbox.create")}
             </button>
           </div>
         </form>

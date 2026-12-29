@@ -1,5 +1,5 @@
 import { uzMonths } from "@/utils/dates";
-import { usePreferences } from "@/contexts/Preferences";
+import { useMessages } from "@/locales";
 
 export type Filters = {
   date: string[];
@@ -10,24 +10,24 @@ export type Filters = {
 export const emptyFilters: Filters = { date: [], type: [], status: [] };
 
 export function useOrderLabels() {
-  const { t } = usePreferences();
+  const msg = useMessages();
   return {
     type: {
-      health: t("Health & Medicine", "Здоровье и медицина", "Salomatlik va tibbiyot"),
-      book: t("Books & Stationery", "Книги и канцтовары", "Kitob va kanselyariya"),
-      services: t("Services & Industry", "Услуги и производство", "Xizmatlar va sanoat"),
-      fashion: t("Fashion & Beauty", "Мода и красота", "Moda va go‘zallik"),
-      home: t("Home & Living", "Дом и быт", "Uy va ro‘zg‘or"),
-      electric: t("Electronics", "Электроника", "Elektronika"),
-      mobile: t("Mobile & Phone", "Телефоны", "Telefonlar"),
-      watch: t("Accessories", "Аксессуары", "Aksessuarlar"),
+      health: msg("orders.type.health"),
+      book: msg("orders.type.book"),
+      services: msg("orders.type.services"),
+      fashion: msg("orders.type.fashion"),
+      home: msg("orders.type.home"),
+      electric: msg("orders.type.electric"),
+      mobile: msg("orders.type.mobile"),
+      watch: msg("orders.type.watch"),
     },
     status: {
-      completed: t("Completed", "Выполнен", "Bajarildi"),
-      processing: t("Processing", "В обработке", "Jarayonda"),
-      rejected: t("Rejected", "Отклонён", "Rad etildi"),
-      hold: t("On Hold", "Приостановлен", "Kutilmoqda"),
-      transit: t("In Transit", "В пути", "Yo‘lda"),
+      completed: msg("orders.status.completed"),
+      processing: msg("orders.status.processing"),
+      rejected: msg("orders.status.rejected"),
+      hold: msg("orders.status.hold"),
+      transit: msg("orders.status.transit"),
     },
   };
 }

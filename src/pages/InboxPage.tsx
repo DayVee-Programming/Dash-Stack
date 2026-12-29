@@ -1,11 +1,15 @@
+import { useMessages } from "@/locales";
+import Pagination from "@/ui/Pagination";
+import ConfirmDialog from "@/ui/ConfirmDialog";
+import EmptyState from "@/ui/EmptyState";
 import { useState } from "react";
-import { useSearchParams } from "react-router";
-import { Dialog, DialogTitle } from "@mui/material";
+import { useLocation } from "react-router";
 import { X } from "lucide-react";
 import { toast } from "react-toastify";
 import PageContent from "@/components/contents/PageContent";
 import { usePreferences } from "@/contexts/Preferences";
 import { useStoredState } from "@/utils/useStoredState";
+import { pageIndex, pageParam, useListParams } from "@/utils/useListParams";
 import MailFolders from "@/features/inbox/MailFolders";
 import MailComposer from "@/features/inbox/MailComposer";
 import Conversation from "@/features/inbox/Conversation";
@@ -14,6 +18,7 @@ import {
   initialMail,
   listByView,
   mailTime,
+  mailView,
   move,
   translate,
   type Label,
@@ -21,7 +26,6 @@ import {
   type Thread,
   type View,
 } from "@/features/inbox/mail";
-import pages from "@/features/inbox/assets/pages.svg";
 import listActions from "@/features/inbox/assets/list-actions.svg";
 import star from "@/features/inbox/assets/star.svg";
 import starred from "@/features/inbox/assets/starred.svg";
@@ -30,16 +34,13 @@ import "@/features/inbox/inbox.scss";
 const pageSize = 12;
 
 export default function InboxPage() {
+  const msg = useMessages();
   const { t, locale } = usePreferences();
-  const [params, setParams] = useSearchParams();
+  const { params, update: navigate } = useListParams();
+  const location = useLocation();
   const [threads, setThreads] = useStoredState("inbox.threads", initialMail);
   const [customLabels, setLabels] = useStoredState<Label[]>("inbox.labels", []);
-  const [view, setView] = useState<View>("inbox");
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(0);
-  const [selected, setSelected] = useState<string[]>([]);
-  const [activeId, setActiveId] = useState("");
-  const [confirm, setConfirm] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState("");
   const labels = [
     { id: "primary", name: t("Primary", "Основные", "Asosiy") },
     { id: "social", name: t("Social", "Соцсети", "Ijtimoiy") },
@@ -50,11 +51,12 @@ export default function InboxPage() {
   const title = t("Inbox", "Входящие", "Kiruvchi");
   const starTitle = t("Starred", "Избранное", "Yulduzchali");
   const labelTitle = t("Label", "Ярлык", "Yorliq");
-  const remove = t("Delete", "Удалить", "O‘chirish");
+  const remove = msg("common.delete");
   const restore = t("Restore", "Восстановить", "Tiklash");
   const select = t("Select", "Выбрать", "Tanlash");
   const noSubject = t("(No subject)", "(Без темы)", "(Mavzusiz)");
-  const active = threads.find((thread) => thread.id === activeId);
+  const view = mailView(params, labels);
+  const search = params.get("q") ?? "";
   const draft = threads.find((thread) => thread.folder === "draft" && thread.id === params.get("draft"));
   const query = search.trim().toLocaleLowerCase(locale);
   const matches = listByView(threads, view).filter((thread) => {
@@ -66,21 +68,31 @@ export default function InboxPage() {
       ...thread.messages.map((message) => translate(message.text, t)),
     ].some((value) => value.toLocaleLowerCase(locale).includes(query));
   });
-  const targets = active ? [active] : matches.filter(({ id }) => selected.includes(id));
-  const targetIds = new Set(targets.map(({ id }) => id));
-  const lastPage = Math.max(0, Math.ceil(matches.length / pageSize) - 1);
-  const current = Math.min(page, lastPage);
+  const current = pageIndex(params, matches.length, pageSize);
   const start = current * pageSize;
   const rows = matches.slice(start, start + pageSize);
-  const number = (value: number) => value.toLocaleString(locale);
-  const range = `${number(start + 1)}-${number(start + rows.length)}`;
+  const active = matches.find((thread) => thread.folder !== "draft" && thread.id === params.get("thread"));
+  const checkedIds = new Set(params.getAll("selected"));
+  const targets = active ? [active] : rows.filter(({ id }) => checkedIds.has(id));
+  const targetIds = new Set(targets.map(({ id }) => id));
+  const deletionKey = view === "bin" && targets.length ? JSON.stringify([location.key, ...targetIds]) : "";
+  const confirm = !!pendingDelete && pendingDelete === deletionKey;
+  if (pendingDelete && !confirm) setPendingDelete("");
 
-  function changeView(next: View) {
-    setView(next);
-    setPage(0);
-    setSelected([]);
-    setSearch("");
-    setActiveId("");
+  function setConfirm(open: boolean) {
+    setPendingDelete(open ? deletionKey : "");
+  }
+
+  function changeView(next: View, replace = false) {
+    navigate({
+      folder: Array.isArray(next) || next === "inbox" ? null : next,
+      label: Array.isArray(next) ? next : null,
+      q: null, page: null, selected: null, thread: null, compose: null, draft: null,
+    }, replace);
+  }
+
+  function setPage(index: number) {
+    navigate({ page: pageParam(index), selected: null, thread: null });
   }
 
   function update(ids: Set<string>, change: (thread: Thread) => Thread) {
@@ -89,8 +101,7 @@ export default function InboxPage() {
 
   function changeSelection(change: (thread: Thread) => Thread) {
     update(targetIds, change);
-    setSelected([]);
-    setActiveId("");
+    navigate({ selected: null, thread: null }, true);
   }
 
   function removeSelection() {
@@ -99,12 +110,12 @@ export default function InboxPage() {
   }
 
   async function permanentlyDelete() {
+    if (!confirm) return;
     const files = targets.flatMap((thread) => thread.messages.flatMap((message) => message.files ?? []));
     try {
       await deleteFiles(files);
       setThreads((all) => all.filter((thread) => !targetIds.has(thread.id)));
-      setSelected([]);
-      setActiveId("");
+      navigate({ selected: null, thread: null }, true);
       setConfirm(false);
     } catch {
       toast.error(t("Could not delete files", "Не удалось удалить файлы", "Fayllarni o‘chirib bo‘lmadi"));
@@ -123,8 +134,7 @@ export default function InboxPage() {
       messages: [message],
     };
     setThreads((all) => [thread, ...all.filter((item) => item.id !== thread.id)]);
-    changeView(folder);
-    setParams({}, { replace: true });
+    changeView(folder, true);
   }
 
   function labelFor(thread: Thread) {
@@ -135,11 +145,10 @@ export default function InboxPage() {
 
   function open(thread: Thread) {
     if (thread.folder === "draft") {
-      setParams({ compose: thread.address, draft: thread.id }, { replace: true });
+      navigate({ compose: thread.address, draft: thread.id });
       return;
     }
-    setSelected([]);
-    setActiveId(thread.id);
+    navigate({ thread: thread.id });
   }
 
   const archive = view === "archive" || view === "bin" ? restore : t("Archive", "Архивировать", "Arxivlash");
@@ -166,7 +175,7 @@ export default function InboxPage() {
         <MailFolders
           view={view} threads={threads} labels={labels}
           changeView={changeView}
-          compose={() => setParams({ compose: "" }, { replace: true })}
+          compose={() => navigate({ compose: "", draft: null })}
           createLabel={(label) => {
             setLabels((existing) => [...existing, label]);
             if (targets.length) update(targetIds, (thread) => ({ ...thread, label: label.id }));
@@ -177,7 +186,7 @@ export default function InboxPage() {
             key={active.id}
             thread={active}
             label={labelFor(active)}
-            onBack={() => setActiveId("")}
+            onBack={() => navigate({ thread: null })}
             onStar={() => update(targetIds, (thread) => ({ ...thread, starred: !thread.starred }))}
             onRemove={removeSelection}
             onReply={(message) => update(targetIds, (thread) => ({
@@ -191,12 +200,14 @@ export default function InboxPage() {
                 <input type="search" className="mail-search" value={search}
                   aria-label={t("Search mail", "Поиск по почте", "Xatlarni qidirish")}
                   placeholder={t("Search mail", "Поиск по почте", "Xatlarni qidirish")}
-                  onChange={(event) => { setSearch(event.target.value); setPage(0); setSelected([]); }} />
+                  onChange={(event) => navigate({
+                    q: event.target.value || null, page: null, selected: null, thread: null,
+                  }, true)} />
                 {actions}
               </div>
               {!!targets.length && (
                 <div className="mail-batch">
-                  <button onClick={() => setSelected([])} aria-label={t("Clear selection", "Снять выделение", "Tanlovni bekor qilish")}>
+                  <button onClick={() => navigate({ selected: null })} aria-label={t("Clear selection", "Снять выделение", "Tanlovni bekor qilish")}>
                     <X size={16} /> {targets.length}
                   </button>
                   <select aria-label={labelTitle} value="" onChange={(event) => {
@@ -224,10 +235,12 @@ export default function InboxPage() {
                     <li key={thread.id} data-checked={checked}>
                       <label className="mail-select">
                         <input type="checkbox" aria-label={`${select}: ${name}`} checked={checked}
-                          onChange={() => setSelected(checked
-                            ? selected.filter((id) => id !== thread.id)
-                            : [...selected, thread.id]
-                          )} />
+                          onChange={() => {
+                            const selected = new Set(targetIds);
+                            if (checked) selected.delete(thread.id);
+                            else selected.add(thread.id);
+                            navigate({ selected: [...selected] });
+                          }} />
                       </label>
                       <button className="mail-star" aria-label={`${starTitle}: ${name}`} aria-pressed={!!thread.starred}
                         onClick={() => update(new Set([thread.id]), (item) => ({ ...item, starred: !item.starred }))}>
@@ -244,42 +257,24 @@ export default function InboxPage() {
                 })}
               </ul>
               {!rows.length && (
-                <p className="mail-empty" role="status">{t("No messages found", "Нет писем", "Xatlar topilmadi")}</p>
+                <EmptyState className="mail-empty">{msg("inbox.empty")}</EmptyState>
               )}
             </div>
-            {!!rows.length && (
-              <footer className="mail-pagination">
-                <span aria-live="polite">{t(`Showing ${range} of ${number(matches.length)}`, `${range} из ${number(matches.length)}`, `${number(matches.length)} tadan ${range}`)}</span>
-                <div className="mail-actions">
-                  <img src={pages} alt="" />
-                  <button disabled={current === 0} aria-label={t("Previous page", "Предыдущая страница", "Oldingi sahifa")}
-                    onClick={() => { setPage(current - 1); setSelected([]); }} />
-                  <button disabled={current >= lastPage} aria-label={t("Next page", "Следующая страница", "Keyingi sahifa")}
-                    onClick={() => { setPage(current + 1); setSelected([]); }} />
-                </div>
-              </footer>
-            )}
+            <Pagination variant="mail" page={current} count={matches.length} pageSize={pageSize} onChange={setPage} />
           </section>
         )}
       </div>
-      {params.has("compose") && (
+      {params.has("compose") && (!params.has("draft") || draft) && (
         <MailComposer
-          compose={{ address: params.get("compose") ?? "", draft }}
-          close={() => setParams({}, { replace: true })}
+          key={draft?.id ?? params.get("compose")}
+          compose={{ address: draft?.address ?? params.get("compose") ?? "", draft }}
+          close={() => navigate({ compose: null, draft: null })}
           submit={submit}
         />
       )}
-      <Dialog open={confirm} onClose={() => setConfirm(false)} aria-labelledby="delete-mail-heading">
-        <DialogTitle id="delete-mail-heading">
-          {t("Delete permanently?", "Удалить безвозвратно?", "Butunlay o‘chirilsinmi?")}
-        </DialogTitle>
-        <div className="mail-footer">
-          <button className="secondary-btn" onClick={() => setConfirm(false)}>
-            {t("Cancel", "Отмена", "Bekor qilish")}
-          </button>
-          <button className="primary-btn" onClick={permanentlyDelete}>{remove}</button>
-        </div>
-      </Dialog>
+      {confirm && (
+        <ConfirmDialog title={msg("inbox.confirmDelete")} onCancel={() => setConfirm(false)} onConfirm={permanentlyDelete} />
+      )}
     </PageContent>
   );
 }

@@ -1,3 +1,4 @@
+import { useMessages } from "@/locales";
 import { type FormEvent } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { usePreferences } from "@/contexts/Preferences";
@@ -11,6 +12,7 @@ type Props = {
 };
 
 function ProductEditor({ product, onClose, onSave }: Props) {
+  const msg = useMessages();
   const { t } = usePreferences();
   const name = product && productName(product, t);
   const category = product && categoryName(product.category, t);
@@ -39,18 +41,18 @@ function ProductEditor({ product, onClose, onSave }: Props) {
   }
 
   const images = {
-    black: t("Black watch", "Чёрные часы", "Qora soat"),
-    pink: t("Pink watch", "Розовые часы", "Pushti soat"),
-    white: t("White watch", "Белые часы", "Oq soat"),
-    sneaker: t("Sneaker", "Кроссовок", "Krossovka"),
-    chair: t("Chair", "Стул", "Stul"),
-    watch: t("Smartwatch", "Смарт-часы", "Aqlli soat"),
-    mouse: t("Mouse", "Мышь", "Sichqoncha"),
-    tripod: t("Tripod", "Штатив", "Shtativ"),
-    headset: t("Headset", "Гарнитура", "Quloqchin"),
-    dress: t("Dress", "Платье", "Ko‘ylak"),
-    phone: t("Phone", "Телефон", "Telefon"),
-    camera: t("Camera", "Камера", "Kamera"),
+    black: msg("product.blackWatch"),
+    pink: msg("product.pinkWatch"),
+    white: msg("product.whiteWatch"),
+    sneaker: msg("product.sneaker"),
+    chair: msg("product.chair"),
+    watch: msg("product.smartwatch"),
+    mouse: msg("product.mouse"),
+    tripod: msg("product.tripod"),
+    headset: msg("product.headset"),
+    dress: msg("product.dress"),
+    phone: msg("product.phone"),
+    camera: msg("product.camera"),
   } satisfies Record<keyof typeof productImages, string>;
 
   return (
@@ -58,41 +60,41 @@ function ProductEditor({ product, onClose, onSave }: Props) {
       <form onSubmit={saveProduct}>
         <DialogTitle id="product-editor-title">
           {product
-            ? t("Edit Product", "Изменить товар", "Mahsulotni tahrirlash")
-            : t("Add Product", "Добавить товар", "Mahsulot qo‘shish")}
+            ? msg("product.editProduct")
+            : msg("product.addProduct")}
         </DialogTitle>
         <DialogContent>
           <TextField
             required fullWidth margin="normal" name="name" defaultValue={name}
-            label={t("Product name", "Название товара", "Mahsulot nomi")}
+            label={msg("product.productName")}
             slotProps={{ htmlInput: { pattern: ".*\\S.*", maxLength: 100 } }}
           />
           <div className="flex flex-col min-[420px]:flex-row min-[420px]:gap-3">
             <TextField
               required fullWidth margin="normal" name="price" type="number" defaultValue={product?.price}
-              label={t("Price ($)", "Цена ($)", "Narx ($)")}
+              label={msg("product.price")}
               slotProps={{ htmlInput: { min: 0, step: 0.01, max: 999999999.99 } }}
             />
             <TextField
               required fullWidth margin="normal" name="stock" type="number" defaultValue={product?.stock}
-              label={t("Quantity", "Количество", "Miqdor")}
+              label={msg("product.quantity")}
               slotProps={{ htmlInput: { min: 0, step: 1, max: 999999999 } }}
             />
           </div>
           <TextField
             required fullWidth margin="normal" name="category" defaultValue={category}
-            label={t("Category", "Категория", "Turkum")}
+            label={msg("inventory.category")}
             slotProps={{ htmlInput: { pattern: ".*\\S.*", maxLength: 60 } }}
           />
           <TextField
             select fullWidth margin="normal" name="image" defaultValue={product?.images[0] ?? "black"}
-            label={t("Image", "Изображение", "Rasm")}
+            label={msg("product.image")}
             slotProps={{ select: { native: true } }}
           >
             {Object.entries(images).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </TextField>
           <fieldset className="mt-3">
-            <legend className="mb-2 text-sm">{t("Available colors", "Доступные цвета", "Mavjud ranglar")}</legend>
+            <legend className="mb-2 text-sm">{msg("product.availableColors")}</legend>
             <div className="flex flex-wrap gap-2">
               {(Object.keys(palettes) as Product["colors"][]).map(key => (
                 <label key={key} className="relative flex h-10 items-center">
@@ -110,9 +112,9 @@ function ProductEditor({ product, onClose, onSave }: Props) {
           </fieldset>
         </DialogContent>
         <DialogActions>
-          <Button color="inherit" onClick={onClose}>{t("Cancel", "Отмена", "Bekor qilish")}</Button>
+          <Button color="inherit" onClick={onClose}>{msg("common.cancel")}</Button>
           <Button type="submit" variant="contained" sx={{ bgcolor: "#245cca", color: "white" }}>
-            {t("Save", "Сохранить", "Saqlash")}
+            {msg("common.save")}
           </Button>
         </DialogActions>
       </form>

@@ -1,4 +1,6 @@
-import { useState } from "react";
+import EmptyState from "@/ui/EmptyState";
+import { useMessages } from "@/locales";
+import { useListParams } from "@/utils/useListParams";
 import { Mail, Pencil } from "lucide-react";
 import { Link } from "react-router";
 import PageContent from "@/components/contents/PageContent";
@@ -9,13 +11,18 @@ import PersonEditor from "./PersonEditor";
 import "./directory.scss";
 
 export default function PeopleDirectory({ team = false }: { team?: boolean }) {
+  const msg = useMessages();
   const { t } = usePreferences();
   const positionLabel = usePositions();
   const [people, setPeople] = useStoredState(
     team ? "dashstack.team" : "dashstack.contacts",
     team ? members : contacts,
   );
-  const [editing, setEditing] = useState<Person | null>(null);
+  const { params, update } = useListParams();
+  const editing = params.get("new") === "1"
+    ? initialPerson()
+    : people.find(person => person.id === params.get("edit"));
+
   const title = team ? t("Team", "Команда", "Jamoa") : t("Contact", "Контакты", "Kontaktlar");
   const addLabel = team
     ? t("Add New Member", "Добавить участника", "Yangi a’zo qo‘shish")
@@ -23,6 +30,10 @@ export default function PeopleDirectory({ team = false }: { team?: boolean }) {
   const editLabel = team
     ? t("Edit Member", "Изменить участника", "A’zoni tahrirlash")
     : t("Edit Contact", "Изменить контакт", "Kontaktni tahrirlash");
+
+  function setEditing(person: Person | null) {
+    update({ edit: person?.id || null, new: person && !person.id ? "1" : null });
+  }
 
   function save(person: Person) {
     if (person.id) {
@@ -72,14 +83,11 @@ export default function PeopleDirectory({ team = false }: { team?: boolean }) {
         })}
       </section>
       {!people.length && (
-        <p className="panel px-5 py-10 text-center">
-          {team
-            ? t("No team members", "Нет участников", "Jamoada a’zolar yo‘q")
-            : t("No contacts", "Нет контактов", "Kontaktlar yo‘q")}
-        </p>
+        <EmptyState>{team ? msg("workspace.noMembers") : msg("workspace.noContacts")}</EmptyState>
       )}
       {editing && (
         <PersonEditor
+          key={editing.id}
           person={editing}
           team={team}
           title={editing.id ? editLabel : addLabel}

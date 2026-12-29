@@ -1,30 +1,27 @@
-import { useState } from "react";
-import { useSearchParams } from "react-router";
+import { useMessages } from "@/locales";
+import { useListParams } from "@/utils/useListParams";
 import { Plus } from "lucide-react";
 import PageContent from "@/components/contents/PageContent";
-import { usePreferences } from "@/contexts/Preferences";
 import Inventory from "@/features/commerce/Inventory";
 import ProductEditor from "@/features/commerce/ProductEditor";
 import { useCatalog } from "@/features/commerce/useCatalog";
 import searchIcon from "@/features/commerce/assets/search.svg";
 
 function StockPage() {
-  const { t } = usePreferences();
+  const msg = useMessages();
   const { save } = useCatalog();
-  const [adding, setAdding] = useState(false);
-  const [params, setParams] = useSearchParams();
-  const [page, setPage] = useState(0);
+  const { params, update } = useListParams();
+  const adding = params.get("new") === "1";
   const search = params.get("q") ?? "";
-  const placeholder = t("Search product name", "Поиск по названию", "Mahsulot nomini qidiring");
+  const placeholder = msg("inventory.search");
 
   function searchProducts(value: string) {
-    setParams(value ? { q: value } : {}, { replace: true });
-    setPage(0);
+    update({ q: value || null, page: null }, true);
   }
 
   return (
     <PageContent
-      title={t("Product Stock", "Склад товаров", "Mahsulot zaxirasi")}
+      title={msg("inventory.productStock")}
       actions={(
         <div className="flex max-w-full flex-[1_1_300px] items-center justify-end gap-2">
           <label className="inventory-search">
@@ -40,22 +37,22 @@ function StockPage() {
           </label>
           <button
             className="primary-btn !size-10 shrink-0 !rounded-full !p-0"
-            aria-label={t("Add Product", "Добавить товар", "Mahsulot qo‘shish")}
-            title={t("Add Product", "Добавить товар", "Mahsulot qo‘shish")}
-            onClick={() => setAdding(true)}
+            aria-label={msg("product.addProduct")}
+            title={msg("product.addProduct")}
+            onClick={() => update({ new: "1", edit: null })}
           >
             <Plus />
           </button>
         </div>
       )}
     >
-      <Inventory search={search} page={page} onPageChange={setPage} />
+      <Inventory search={search} />
       {adding && (
         <ProductEditor
-          onClose={() => setAdding(false)}
+          onClose={() => update({ new: null })}
           onSave={(product) => {
             save(product);
-            searchProducts("");
+            update({ new: null, q: null, page: null });
           }}
         />
       )}

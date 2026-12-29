@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from "react";
+import { useListParams } from "@/utils/useListParams";
+import { useEffect, useRef } from "react";
 import { Chart as ChartJS, ArcElement, BarElement, BarController, CategoryScale, LinearScale, PieController, DoughnutController, Tooltip } from "chart.js";
 import { ListFilter, RotateCcw } from "lucide-react";
 import PageContent from "@/components/contents/PageContent";
@@ -61,12 +62,16 @@ function ChartSample({ type, index }: { type: Kind; index: number }) {
 
 export default function UiPage() {
   const { t } = usePreferences();
-  const [filter, setFilter] = useState("all");
+  const { params, update } = useListParams();
   const groups = [
     { type: "bar", title: t("Bar Chart", "Столбчатые диаграммы", "Ustunli diagrammalar") },
     { type: "pie", title: t("Pie Chart", "Круговые диаграммы", "Doiraviy diagrammalar") },
     { type: "doughnut", title: t("Donut Chart", "Кольцевые диаграммы", "Halqali diagrammalar") },
   ] as const;
+  const filter = groups.find(group => group.type === params.get("filter"))?.type ?? "all";
+  function setFilter(value: string) {
+    update({ filter: value === "all" ? null : value });
+  }
   const label = t("Filter by", "Фильтр", "Saralash");
   return (
     <PageContent title={t("UI Elements", "Элементы UI", "UI elementlari")} actions={

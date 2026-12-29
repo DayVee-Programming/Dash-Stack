@@ -1,3 +1,4 @@
+import { useMessages } from "@/locales";
 import { useRef, useState, type FormEvent } from "react";
 import { Dialog, DialogTitle } from "@mui/material";
 import { File, FileImage, Mic, Paperclip, Send, X } from "lucide-react";
@@ -14,10 +15,10 @@ type ComposerProps = {
 };
 
 export function FileLink({ file }: { file: Attachment }) {
-  const { t } = usePreferences();
+  const msg = useMessages();
   return (
     <button type="button" className="mail-file" onClick={() =>
-      download(file).catch(() => toast.error(t("File unavailable", "Файл недоступен", "Fayl mavjud emas")))
+      download(file).catch(() => toast.error(msg("compose.fileUnavailable")))
     }>
       <File size={16} />
       {file.name}
@@ -26,6 +27,7 @@ export function FileLink({ file }: { file: Attachment }) {
 }
 
 export default function MailComposer({ compose, close, submit }: ComposerProps) {
+  const msg = useMessages();
   const { t } = usePreferences();
   const input = useRef<HTMLInputElement>(null);
   const draft = compose?.draft;
@@ -34,13 +36,13 @@ export default function MailComposer({ compose, close, submit }: ComposerProps) 
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState(draft ? translate(draft.messages[0].text, t) : "");
-  const send = t("Send", "Отправить", "Yuborish");
-  const save = t("Save draft", "Сохранить черновик", "Qoralamani saqlash");
-  const remove = t("Remove", "Убрать", "Olib tashlash");
+  const send = msg("compose.send");
+  const save = msg("compose.saveDraft");
+  const remove = msg("compose.remove");
   const fileSelectors = [
-    { accept: "audio/*", icon: Mic, title: t("Attach audio", "Прикрепить аудио", "Audio biriktirish") },
-    { accept: "", icon: Paperclip, title: t("Attach file", "Прикрепить файл", "Fayl biriktirish") },
-    { accept: "image/*", icon: FileImage, title: t("Attach image", "Прикрепить изображение", "Rasm biriktirish") },
+    { accept: "audio/*", icon: Mic, title: msg("compose.attachAudio") },
+    { accept: "", icon: Paperclip, title: msg("compose.attachFile") },
+    { accept: "image/*", icon: FileImage, title: msg("compose.attachImage") },
   ];
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -50,7 +52,7 @@ export default function MailComposer({ compose, close, submit }: ComposerProps) 
     const subject = String(data.get("subject") ?? "").trim();
     const saveDraft = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "draft";
     if (!text.trim() && !files.length && !kept.length && !(saveDraft && (address || subject))) {
-      toast.info(t("Write a message or attach a file.", "Введите текст или прикрепите файл.", "Xabar yozing yoki fayl biriktiring."));
+      toast.info(msg("compose.writeAMessageOrAttachAFile"));
       return;
     }
     setBusy(true);
@@ -66,7 +68,7 @@ export default function MailComposer({ compose, close, submit }: ComposerProps) 
       setText("");
       await deleteFiles(originalFiles.filter((file) => !kept.includes(file)));
     } catch {
-      toast.error(t("Could not store files in this browser.", "Не удалось сохранить файлы в браузере.", "Fayllarni brauzerda saqlab bo‘lmadi."));
+      toast.error(msg("compose.couldNotStoreFilesInThisBrowser"));
     } finally {
       setBusy(false);
     }
@@ -77,12 +79,12 @@ export default function MailComposer({ compose, close, submit }: ComposerProps) 
       {compose && (
         <>
           <label>
-            {t("To", "Кому", "Kimga")}
+            {msg("compose.to")}
             <input className="field" name="address" type="email" required autoFocus
               defaultValue={compose.address} placeholder="name@example.com" />
           </label>
           <label>
-            {t("Subject", "Тема", "Mavzu")}
+            {msg("compose.subject")}
             <input className="field" name="subject" required pattern=".*\S.*" maxLength={180}
               defaultValue={draft && translate(draft.subject, t)} />
           </label>
@@ -92,8 +94,8 @@ export default function MailComposer({ compose, close, submit }: ComposerProps) 
         <textarea
           value={text}
           rows={compose ? 6 : 1}
-          placeholder={t("Write a message", "Напишите сообщение", "Xabar yozing")}
-          aria-label={t("Message", "Сообщение", "Xabar")}
+          placeholder={msg("compose.writeAMessage")}
+          aria-label={msg("compose.message")}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => {
             if (!compose && event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -151,7 +153,7 @@ export default function MailComposer({ compose, close, submit }: ComposerProps) 
       {compose && (
         <div className="mail-footer">
           <button type="button" className="secondary-btn" onClick={close} disabled={busy}>
-            {t("Cancel", "Отмена", "Bekor qilish")}
+            {msg("common.cancel")}
           </button>
           <button type="submit" className="secondary-btn" value="draft" formNoValidate disabled={busy}>{save}</button>
           <button type="submit" className="primary-btn" disabled={busy}>{send}<Send size={16} /></button>
@@ -163,7 +165,7 @@ export default function MailComposer({ compose, close, submit }: ComposerProps) 
   if (!compose) return form;
   return (
     <Dialog open fullWidth maxWidth="sm" onClose={busy ? undefined : close} aria-labelledby="compose-heading">
-      <DialogTitle id="compose-heading">{t("Compose", "Написать", "Xat yozish")}</DialogTitle>
+      <DialogTitle id="compose-heading">{msg("compose.compose")}</DialogTitle>
       {form}
     </Dialog>
   );

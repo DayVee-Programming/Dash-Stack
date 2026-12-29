@@ -1,6 +1,6 @@
+import { useMessages } from "@/locales";
 import { Eye, EyeOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { usePreferences } from "@/contexts/Preferences";
 
 type PasswordFieldProps = {
   id: string;
@@ -11,7 +11,7 @@ type PasswordFieldProps = {
 };
 
 export default function PasswordField({ id, name, label, autoComplete, error }: PasswordFieldProps) {
-  const { t } = usePreferences();
+  const msg = useMessages();
   const input = useRef<HTMLInputElement>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -19,8 +19,8 @@ export default function PasswordField({ id, name, label, autoComplete, error }: 
   }, [error]);
 
   const toggleLabel = visible
-    ? t("Hide password", "Скрыть пароль", "Parolni yashirish")
-    : t("Show password", "Показать пароль", "Parolni ko‘rsatish");
+    ? msg("password.hidePassword")
+    : msg("password.showPassword");
 
   return (
     <div className="wide">

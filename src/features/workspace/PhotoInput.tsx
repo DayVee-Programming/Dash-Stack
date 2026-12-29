@@ -1,6 +1,6 @@
+import { useMessages } from "@/locales";
 import { Camera } from "lucide-react";
 import { useRef, useState } from "react";
-import { usePreferences } from "@/contexts/Preferences";
 
 type PhotoInputProps = {
   initial?: string;
@@ -26,7 +26,7 @@ async function thumbnail(file: File, size: number) {
 }
 
 export default function PhotoInput({ initial = "", cover, onBusy }: PhotoInputProps) {
-  const { t } = usePreferences();
+  const msg = useMessages();
   const input = useRef<HTMLInputElement>(null);
   const [image, setImage] = useState(initial);
   const [error, setError] = useState("");
@@ -38,12 +38,12 @@ export default function PhotoInput({ initial = "", cover, onBusy }: PhotoInputPr
     onBusy(true);
     try {
       if (file.size > 10 * 1024 * 1024) {
-        setError(t("Maximum size: 10 MB", "Максимальный размер: 10 МБ", "Eng katta hajm: 10 MB"));
+        setError(msg("photo.maximumSize10MB"));
         return;
       }
       setImage(await thumbnail(file, cover ? 800 : 420));
     } catch {
-      setError(t("Choose a valid photo", "Выберите другое фото", "Yaroqli rasmni tanlang"));
+      setError(msg("photo.chooseAValidPhoto"));
     } finally {
       setLoading(false);
       onBusy(false);
@@ -68,12 +68,12 @@ export default function PhotoInput({ initial = "", cover, onBusy }: PhotoInputPr
       <div className="photo-controls">
         <button type="button" disabled={loading} onClick={() => input.current?.click()}>
           {cover
-            ? t("Upload cover", "Загрузить обложку", "Muqova yuklash")
-            : t("Upload photo", "Загрузить фото", "Rasm yuklash")}
+            ? msg("photo.uploadCover")
+            : msg("photo.uploadPhoto")}
         </button>
         {image && (
           <button type="button" disabled={loading} onClick={() => { setImage(""); setError(""); }}>
-            {t("Remove", "Убрать", "Olib tashlash")}
+            {msg("compose.remove")}
           </button>
         )}
       </div>

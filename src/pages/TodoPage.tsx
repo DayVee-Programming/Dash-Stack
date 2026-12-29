@@ -1,3 +1,6 @@
+import EmptyState from "@/ui/EmptyState";
+import { useMessages } from "@/locales";
+import { useListParams } from "@/utils/useListParams";
 import { useState } from "react";
 import { Pencil, Star, X } from "lucide-react";
 import Snackbar from "@mui/material/Snackbar";
@@ -27,10 +30,18 @@ const samples: Task[] = [
 ];
 
 export default function TodoPage() {
+  const msg = useMessages();
   const { t } = usePreferences();
   const [tasks, setTasks] = useStoredState("dashstack.tasks", samples);
-  const [editing, setEditing] = useState<Task | null>(null);
   const [removed, setRemoved] = useState<{ task: Task; index: number } | null>(null);
+  const { params, update: navigate } = useListParams();
+  const editing = params.get("new") === "1"
+    ? { id: "", name: "", done: false, starred: false }
+    : tasks.find(task => task.id === params.get("edit"));
+
+  function setEditing(task: Task | null) {
+    navigate({ edit: task?.id || null, new: task && !task.id ? "1" : null });
+  }
 
   function update(task: Task) {
     setTasks((list) => list.map((item) => item.id === task.id ? task : item));
@@ -112,10 +123,10 @@ export default function TodoPage() {
         })}
       </ul>
       {!tasks.length && (
-        <p className="panel task-empty">{t("No tasks", "Нет задач", "Vazifalar yo‘q")}</p>
+        <EmptyState className="panel task-empty">{msg("workspace.noTasks")}</EmptyState>
       )}
       {editing && (
-        <WorkspaceDialog title={editing.id ? editLabel : addLabel} onClose={() => setEditing(null)} onSave={save}>
+        <WorkspaceDialog key={editing.id} title={editing.id ? editLabel : addLabel} onClose={() => setEditing(null)} onSave={save}>
           <label className="wide">
             {t("Task name", "Название задачи", "Vazifa nomi")}
             <input

@@ -1,59 +1,67 @@
+import { useMessages } from "@/locales";
+import EmptyState from "@/ui/EmptyState";
+import ScrollTable from "@/ui/ScrollTable";
+import SortHeader from "@/ui/SortHeader";
 import { usePreferences } from "@/contexts/Preferences";
 import { orderDate, useOrderLabels, type Order } from "./orders";
 
-function OrdersTable({ rows }: { rows: Order[] }) {
-  const { t, language } = usePreferences();
+type Props = {
+  rows: Order[];
+  sort?: keyof Order;
+  descending?: boolean;
+  onSort?: (key: keyof Order) => void;
+  onSelect?: (id: string) => void;
+};
+
+function OrdersTable({ rows, sort, descending, onSort, onSelect }: Props) {
+  const { language } = usePreferences();
+  const msg = useMessages();
   const labels = useOrderLabels();
-  const headings = [
-    "ID",
-    t("Name", "Имя", "Ism"),
-    t("Address", "Адрес", "Manzil"),
-    t("Date", "Дата", "Sana"),
-    t("Type", "Тип", "Tur"),
-    t("Status", "Статус", "Holat"),
-  ];
+  const headings = ["id", "name", "address", "date", "type", "status"] as const;
   const shortTypes = {
     ...labels.type,
-    electric: t("Electric", "Электроника", "Elektronika"),
-    health: t("Medicine", "Медицина", "Tibbiyot"),
-    watch: t("Watch", "Часы", "Soat"),
-    mobile: t("Mobile", "Телефон", "Telefon"),
-    book: t("Book", "Книга", "Kitob"),
+    electric: msg("orders.short.electric"),
+    health: msg("orders.short.health"),
+    watch: msg("orders.short.watch"),
+    mobile: msg("orders.short.mobile"),
+    book: msg("orders.short.book"),
   };
 
   return (
-    <div className="table-scroll commerce-table">
-      <table className="data-table orders-table" aria-label={t("Order Lists", "Заказы", "Buyurtmalar")}>
-        <thead>
-          <tr>
-            {headings.map((heading) => <th key={heading} scope="col">{heading}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.id}>
-              <td>{row.id}</td>
-              <td>{row.name}</td>
-              <td>{row.address}</td>
-              <td><time dateTime={row.date}>{orderDate(row.date, language)}</time></td>
-              <td>{shortTypes[row.type]}</td>
-              <td>
-                <span className="order-status" data-status={row.status}>
-                  {labels.status[row.status]}
-                </span>
-              </td>
-            </tr>
+    <ScrollTable wrapperClass="commerce-table" className="orders-table" label={msg("orders.table")}>
+      <thead>
+        <tr>
+          {headings.map(key => (
+            <SortHeader key={key} label={msg(`orders.${key}`)}
+              direction={sort === key ? (descending ? "descending" : "ascending") : undefined}
+              onSort={onSort && (() => onSort(key))} />
           ))}
-          {!rows.length && (
-            <tr>
-              <td colSpan={6} className="!text-center">
-                {t("No matching orders", "Заказы не найдены", "Buyurtmalar topilmadi")}
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-    </div>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.id}>
+            <td>
+              {onSelect ? (
+                <button className="underline underline-offset-2" onClick={() => onSelect(row.id)}>
+                  {row.id}
+                </button>
+              ) : row.id}
+            </td>
+            <td>{row.name}</td>
+            <td>{row.address}</td>
+            <td><time dateTime={row.date}>{orderDate(row.date, language)}</time></td>
+            <td>{shortTypes[row.type]}</td>
+            <td>
+              <span className="order-status" data-status={row.status}>
+                {labels.status[row.status]}
+              </span>
+            </td>
+          </tr>
+        ))}
+        {!rows.length && <EmptyState columns={6}>{msg("orders.empty")}</EmptyState>}
+      </tbody>
+    </ScrollTable>
   );
 }
 

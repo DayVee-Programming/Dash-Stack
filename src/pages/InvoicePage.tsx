@@ -1,3 +1,4 @@
+import ScrollTable from "@/ui/ScrollTable";
 import { dateFormatter } from "@/utils/dates";
 import { useState, type FormEvent } from "react";
 import { Dialog, DialogTitle, DialogContent, DialogActions } from "@mui/material";
@@ -62,19 +63,17 @@ export default function InvoicePage() {
             <p className="mt-3">{t("Due date", "Срок оплаты", "To‘lov muddati")} · {date(25, 11)}</p>
           </div>
         </div>
-        <div className="table-scroll">
-          <table className="data-table">
-            <thead><tr>{headings.map(heading => <th key={heading}>{heading}</th>)}</tr></thead>
-            <tbody>
-              {rows.map((item, index) => (
-                <tr key={item.title}>
-                  <td>{index + 1}</td><td>{item.title}</td><td>{item.count}</td>
-                  <td>{money.format(item.price)}</td><td>{money.format(item.price * item.count)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ScrollTable label={title}>
+          <thead><tr>{headings.map(heading => <th key={heading}>{heading}</th>)}</tr></thead>
+          <tbody>
+            {rows.map((item, index) => (
+              <tr key={item.title}>
+                <td>{index + 1}</td><td>{item.title}</td><td>{item.count}</td>
+                <td>{money.format(item.price)}</td><td>{money.format(item.price * item.count)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </ScrollTable>
         <div className="invoice-footer">
           <strong>{grandTotal}</strong>
           <div className="invoice-buttons flex gap-3">

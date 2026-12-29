@@ -1,3 +1,4 @@
+import { useMessages } from "@/locales";
 import { useState } from "react";
 import { usePreferences } from "@/contexts/Preferences";
 import { eventName, type CalendarEvent } from "./events";
@@ -12,6 +13,7 @@ type EventEditorProps = {
 };
 
 export default function EventEditor({ event, onClose, onDelete, onSave }: EventEditorProps) {
+  const msg = useMessages();
   const { t } = usePreferences();
   const [start, setStart] = useState(event.start);
   const [end, setEnd] = useState(event.end);
@@ -35,7 +37,7 @@ export default function EventEditor({ event, onClose, onDelete, onSave }: EventE
 
   return (
     <WorkspaceDialog
-      title={event.id ? t("Edit Event", "Изменить событие", "Tadbirni tahrirlash") : t("Add New Event", "Новое событие", "Yangi tadbir qo‘shish")}
+      title={event.id ? msg("calendar.editEvent") : msg("calendar.addNewEvent")}
       onClose={onClose}
       onSave={save}
       onDelete={event.id ? onDelete : undefined}
@@ -43,7 +45,7 @@ export default function EventEditor({ event, onClose, onDelete, onSave }: EventE
     >
       <PhotoInput cover initial={event.photo} onBusy={setBusy} />
       <label className="wide">
-        {t("Event name", "Название события", "Tadbir nomi")}
+        {msg("calendar.eventName")}
         <input
           name="name"
           className="field"
@@ -54,7 +56,7 @@ export default function EventEditor({ event, onClose, onDelete, onSave }: EventE
         />
       </label>
       <label>
-        {t("Start date", "Дата начала", "Boshlanish sanasi")}
+        {msg("calendar.startDate")}
         <input
           type="date"
           name="start"
@@ -71,7 +73,7 @@ export default function EventEditor({ event, onClose, onDelete, onSave }: EventE
         />
       </label>
       <label>
-        {t("End date", "Дата окончания", "Tugash sanasi")}
+        {msg("calendar.endDate")}
         <input
           type="date"
           name="end"
@@ -84,24 +86,24 @@ export default function EventEditor({ event, onClose, onDelete, onSave }: EventE
         />
       </label>
       <label>
-        {t("Time", "Время", "Vaqt")}
+        {msg("calendar.time")}
         <input type="time" name="time" className="field" required defaultValue={event.time} />
       </label>
       <label>
-        {t("Color", "Цвет", "Rang")}
+        {msg("calendar.color")}
         <select name="color" className="field" defaultValue={event.color}>
-          <option value="0">{t("Purple", "Фиолетовый", "Binafsha")}</option>
-          <option value="1">{t("Pink", "Розовый", "Pushti")}</option>
-          <option value="2">{t("Orange", "Оранжевый", "To‘q sariq")}</option>
-          <option value="3">{t("Blue", "Синий", "Ko‘k")}</option>
+          <option value="0">{msg("calendar.purple")}</option>
+          <option value="1">{msg("calendar.pink")}</option>
+          <option value="2">{msg("calendar.orange")}</option>
+          <option value="3">{msg("calendar.blue")}</option>
         </select>
       </label>
       <label className="wide">
-        {t("Address", "Адрес", "Manzil")}
+        {msg("orders.address")}
         <input className="field" name="address" maxLength={180} defaultValue={event.address} />
       </label>
       <label className="wide">
-        {t("Contact number", "Контактный телефон", "Aloqa raqami")}
+        {msg("calendar.contactNumber")}
         <input type="tel" className="field" name="phone" maxLength={32} defaultValue={event.phone} />
       </label>
     </WorkspaceDialog>

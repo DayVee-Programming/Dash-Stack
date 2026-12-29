@@ -1,5 +1,5 @@
+import { useMessages } from "@/locales";
 import { useState } from "react";
-import { usePreferences } from "@/contexts/Preferences";
 import { usePositions, type Person } from "./people";
 import PhotoInput from "./PhotoInput";
 import WorkspaceDialog from "./WorkspaceDialog";
@@ -14,7 +14,7 @@ type Props = {
 };
 
 export default function PersonEditor({ person, team, title, onClose, onSave, onDelete }: Props) {
-  const { t } = usePreferences();
+  const msg = useMessages();
   const positionLabel = usePositions();
   const [uploading, setUploading] = useState(false);
   const position = positionLabel(person.position);
@@ -38,7 +38,7 @@ export default function PersonEditor({ person, team, title, onClose, onSave, onD
     <WorkspaceDialog title={title} onClose={onClose} onSave={save} onDelete={onDelete} busy={uploading}>
       <PhotoInput initial={person.photo} onBusy={setUploading} />
       <label>
-        {t("First name", "Имя", "Ism")}
+        {msg("people.firstName")}
         <input
           className="field"
           name="first"
@@ -50,7 +50,7 @@ export default function PersonEditor({ person, team, title, onClose, onSave, onD
         />
       </label>
       <label>
-        {t("Last name", "Фамилия", "Familiya")}
+        {msg("people.lastName")}
         <input
           className="field"
           name="last"
@@ -62,31 +62,31 @@ export default function PersonEditor({ person, team, title, onClose, onSave, onD
         />
       </label>
       <label>
-        {t("Email", "Эл. почта", "Elektron pochta")}
+        {msg("people.email")}
         <input className="field" name="email" autoComplete="email" required type="email" maxLength={128} defaultValue={person.email} />
       </label>
       <label>
-        {t("Phone number", "Номер телефона", "Telefon raqami")}
+        {msg("people.phoneNumber")}
         <input className="field" name="phone" autoComplete="tel" type="tel" maxLength={32} defaultValue={person.phone} />
       </label>
       {team ? (
         <label>
-          {t("Position", "Должность", "Lavozim")}
+          {msg("people.position")}
           <input className="field" name="position" required maxLength={70} pattern=".*\S.*" defaultValue={position} />
         </label>
       ) : (
         <label>
-          {t("Date of birth", "Дата рождения", "Tug‘ilgan sana")}
+          {msg("people.dateOfBirth")}
           <input className="field" name="birthday" autoComplete="bday" type="date" max={new Date().toLocaleDateString("sv-SE")} defaultValue={person.birthday} />
         </label>
       )}
       <label>
-        {t("Gender", "Пол", "Jins")}
+        {msg("people.gender")}
         <select className="field" name="gender" defaultValue={person.gender}>
-          <option value="">{t("Unspecified", "Не указан", "Ko‘rsatilmagan")}</option>
-          <option value="male">{t("Male", "Мужской", "Erkak")}</option>
-          <option value="female">{t("Female", "Женский", "Ayol")}</option>
-          <option value="other">{t("Other", "Другой", "Boshqa")}</option>
+          <option value="">{msg("people.unspecified")}</option>
+          <option value="male">{msg("people.male")}</option>
+          <option value="female">{msg("people.female")}</option>
+          <option value="other">{msg("people.other")}</option>
         </select>
       </label>
     </WorkspaceDialog>

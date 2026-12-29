@@ -1,23 +1,27 @@
-import { useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import EmptyState from "@/ui/EmptyState";
+import { useMessages } from "@/locales";
+import { Link } from "react-router";
+import { useListParams } from "@/utils/useListParams";
 import { usePreferences } from "@/contexts/Preferences";
 import ProductCard from "@/components/cards/ProductCard";
 import ProductEditor from "./ProductEditor";
 import { useCatalog } from "./useCatalog";
 import { matchesProduct } from "./productLabels";
-import type { Product } from "@/data/products";
 
 function ProductGrid({ favorites = false }: { favorites?: boolean }) {
+  const msg = useMessages();
   const { t } = usePreferences();
   const { products, save } = useCatalog();
-  const [editing, setEditing] = useState<Product | null>(null);
-  const [params] = useSearchParams();
+  const { params, update } = useListParams();
+  const editId = params.get("edit");
   const search = favorites ? "" : params.get("q")?.trim() ?? "";
   const visibleProducts = products
     .filter((product) => favorites
       ? product.favorite
       : matchesProduct(product, search, t))
     .sort((a, b) => Number(b.id.startsWith("watch-")) - Number(a.id.startsWith("watch-")));
+
+  const editing = visibleProducts.find(product => product.id === editId);
 
   return (
     <section
@@ -39,25 +43,25 @@ function ProductGrid({ favorites = false }: { favorites?: boolean }) {
         <ProductCard
           key={product.id}
           product={product}
-          onEdit={() => setEditing(product)}
+          onEdit={() => update({ edit: product.id })}
           onFavorite={() => save({ ...product, favorite: !product.favorite })}
         />
       ))}
       {!visibleProducts.length && (
-        <div className="panel col-span-full flex flex-col items-center gap-4 p-8 text-center">
+        <EmptyState className="panel col-span-full flex flex-col items-center gap-4 p-8 text-center">
           <p>
             {favorites
               ? t("No favorites yet", "В избранном пока пусто", "Hozircha sevimli mahsulot yo‘q")
-              : t("No matching products", "Товары не найдены", "Mos mahsulot topilmadi")}
+              : msg("common.noProducts")}
           </p>
           {favorites && (
             <Link className="primary-btn" to="/products">
               {t("Browse products", "Перейти к товарам", "Mahsulotlarni ko‘rish")}
             </Link>
           )}
-        </div>
+        </EmptyState>
       )}
-      {editing && <ProductEditor product={editing} onClose={() => setEditing(null)} onSave={save} />}
+      {editing && <ProductEditor key={editing.id} product={editing} onClose={() => update({ edit: null })} onSave={save} />}
     </section>
   );
 }

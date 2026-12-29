@@ -1,6 +1,7 @@
 import type { Translate } from "@/contexts/Preferences";
 
 export type Folder = "inbox" | "sent" | "draft" | "spam" | "bin" | "archive";
+const folderViews: FolderView[] = ["inbox", "sent", "draft", "spam", "bin", "archive", "starred", "important"];
 export type FolderView = Folder | "starred" | "important";
 export type View = FolderView | string[];
 export type Label = { id: string; name: string };
@@ -29,6 +30,13 @@ export type Thread = {
 
 export const translate = (value: MailText, t: Translate) =>
   typeof value === "string" ? value : t(...value);
+
+export function mailView(params: URLSearchParams, labels: Label[]): View {
+  const requested = new Set(params.getAll("label"));
+  const selected = labels.filter(({ id }) => requested.has(id)).map(({ id }) => id);
+  if (selected.length) return selected;
+  return folderViews.find((folder) => folder === params.get("folder")) ?? "inbox";
+}
 
 export function listByView(threads: Thread[], view: View) {
   return threads.filter((thread) => {

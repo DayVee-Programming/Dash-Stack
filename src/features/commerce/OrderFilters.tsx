@@ -1,6 +1,7 @@
 import { uzMonths } from "@/utils/dates";
 import { useState } from "react";
 import { Popover } from "@mui/material";
+import { useMessages } from "@/locales";
 import { usePreferences } from "@/contexts/Preferences";
 import { emptyFilters, orderDate, useOrderLabels, type Filters } from "./orders";
 import funnel from "./assets/filter.svg";
@@ -14,20 +15,24 @@ type Props = {
 };
 
 function OrderFilters({ value, onChange }: Props) {
-  const { t, language } = usePreferences();
+  const { language } = usePreferences();
+  const msg = useMessages();
   const labels = useOrderLabels();
   const [active, setActive] = useState<{ key: keyof Filters; anchor: HTMLButtonElement } | null>(null);
   const [draft, setDraft] = useState<string[]>([]);
   const [month, setMonth] = useState(new Date(2019, 1, 1));
 
   const fields = {
-    date: t("Date", "Дата", "Sana"),
-    type: t("Order Type", "Тип заказа", "Buyurtma turi"),
-    status: t("Order Status", "Статус заказа", "Buyurtma holati"),
+    date: msg("orders.date"),
+    type: msg("orders.orderType"),
+    status: msg("orders.orderStatus"),
   };
   const options = active && active.key !== "date" ? labels[active.key] : null;
 
   function openFilter(key: keyof Filters, anchor: HTMLButtonElement) {
+    if (key === "date") {
+      setMonth(value.date.length ? new Date(value.date[0] + "T00:00:00") : new Date(2019, 1, 1));
+    }
     setDraft(value[key]);
     setActive({ key, anchor });
   }
@@ -57,7 +62,7 @@ function OrderFilters({ value, onChange }: Props) {
     <div className="order-filters">
       <div className="order-filter-title">
         <img src={funnel} alt="" />
-        {t("Filter By", "Фильтры", "Filtr")}
+        {msg("orders.filterBy")}
       </div>
       {(["date", "type", "status"] as const).map((key) => (
         <button
@@ -80,7 +85,7 @@ function OrderFilters({ value, onChange }: Props) {
         }}
       >
         <img src={reset} alt="" />
-        {t("Reset Filter", "Сбросить", "Filtrni tozalash")}
+        {msg("orders.reset")}
       </button>
       <Popover
         open={!!active}
@@ -98,8 +103,8 @@ function OrderFilters({ value, onChange }: Props) {
           <div className="order-options">
             <h2>
               {active?.key === "type"
-                ? t("Select Order Type", "Выберите тип заказа", "Buyurtma turini tanlang")
-                : t("Select Order Status", "Выберите статус заказа", "Buyurtma holatini tanlang")}
+                ? msg("orders.selectType")
+                : msg("orders.selectStatus")}
             </h2>
             <div>
               {Object.entries(options).map(([key, label]) => (
@@ -117,15 +122,9 @@ function OrderFilters({ value, onChange }: Props) {
           <OrderCalendar month={month} onChange={setMonth} selection={draft} onSelect={toggle} />
         )}
         <div className="order-filter-footer">
-          <p>
-            {t(
-              "You can choose multiple options.",
-              "Можно выбрать несколько вариантов.",
-              "Bir nechta variantni tanlashingiz mumkin.",
-            )}
-          </p>
+          <p>{msg("orders.multiple")}</p>
           <button className="primary-btn" onClick={apply}>
-            {t("Apply Now", "Применить", "Qo‘llash")}
+            {msg("orders.apply")}
           </button>
         </div>
       </Popover>
@@ -141,7 +140,8 @@ type CalendarProps = {
 };
 
 function OrderCalendar({ month, onChange, selection, onSelect }: CalendarProps) {
-  const { t, language } = usePreferences();
+  const { language } = usePreferences();
+  const msg = useMessages();
   const year = month.getFullYear();
   const index = month.getMonth();
   const first = month.getDay();
@@ -161,11 +161,11 @@ function OrderCalendar({ month, onChange, selection, onSelect }: CalendarProps) 
         <div className="commerce-actions">
           <img src={monthArrows} alt="" />
           <button
-            aria-label={t("Previous month", "Предыдущий месяц", "Oldingi oy")}
+            aria-label={msg("orders.previousMonth")}
             onClick={() => onChange(new Date(year, index - 1, 1))}
           />
           <button
-            aria-label={t("Next month", "Следующий месяц", "Keyingi oy")}
+            aria-label={msg("orders.nextMonth")}
             onClick={() => onChange(new Date(year, index + 1, 1))}
           />
         </div>

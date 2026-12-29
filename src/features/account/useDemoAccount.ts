@@ -37,10 +37,8 @@ async function credentials(password: string) {
 }
 
 export function useDemoAccount() {
-  const [saved, setAccount] = useStoredState<DemoAccount | null>("dashstack.demoAccount", null);
+  const [account, setAccount] = useStoredState<DemoAccount | null>("dashstack.demoAccount", null);
   const [loggedOut, setLoggedOut] = useStoredState("dashstack.signedOut", false);
-  const account = saved && typeof saved.email === "string" && typeof saved.salt === "string"
-    && typeof saved.verifier === "string" ? saved : null;
   const signedOut = account
     ? !account.session || (!account.remember && tabSession() !== account.session)
     : loggedOut;
