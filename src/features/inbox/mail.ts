@@ -1,7 +1,8 @@
 import type { Translate } from "@/contexts/Preferences";
 
 export type Folder = "inbox" | "sent" | "draft" | "spam" | "bin" | "archive";
-export type View = Folder | "starred" | "important" | `label:${string}`;
+export type FolderView = Folder | "starred" | "important";
+export type View = FolderView | string[];
 export type Label = { id: string; name: string };
 export type MailText = string | [string, string, string];
 
@@ -32,7 +33,7 @@ export const translate = (value: MailText, t: Translate) =>
 export function listByView(threads: Thread[], view: View) {
   return threads.filter((thread) => {
     if (thread.folder === "bin" || thread.folder === "spam") return thread.folder === view;
-    if (view.startsWith("label:")) return view.slice(6) === thread.label;
+    if (Array.isArray(view)) return thread.label && view.includes(thread.label);
     if (view === "starred") return thread.starred;
     if (view === "important") return thread.important;
     if (view === "sent") return thread.folder === "sent" || thread.messages.some((message) => message.outgoing);

@@ -30,6 +30,7 @@
 }
 .dashboard-sidebar:hover { scrollbar-color: var(--border) transparent; }
 .dashboard-sidebar > a { flex-shrink: 0; }
+.dashboard-sidebar > a svg { width: 90px; height: 25px; }
 .page-button { min-height: 50px; }
 .page-button .page-button-figure { flex-shrink: 0; }
 .page-button .page-button-span, .main-heading .main-heading-span { color: var(--ink); }
@@ -37,9 +38,7 @@
 .page-button.active { background: var(--accent); }
 .main-heading::before { background: var(--border); }
 [data-theme="dark"] .page-button:not(.active) svg { filter: brightness(0) invert(1); }
-[data-theme="dark"] :is(.dashboard-sidebar > a img, .main-drawer .logo svg) {
-  filter: brightness(1.55) drop-shadow(0 0 1px #bbc9dc);
-}
+[data-theme="dark"] { --logo-stack: white; }
 .topbar {
   position: sticky;
   top: 0;
@@ -69,7 +68,7 @@
 .top-search input::placeholder { color: var(--muted); }
 .top-search .search-results {
   position: absolute;
-  top: calc(100% + 10px);
+  top: calc(100% + 8px);
   left: 0;
   width: clamp(260px,100%,420px);
   max-width: calc(100vw - 32px);
@@ -82,6 +81,7 @@
 .search-results button:hover, .search-results button:focus-visible { background: var(--soft); }
 .search-results button:focus-visible { outline-offset: -3px; }
 .top-actions { margin-left: auto; gap: clamp(10px,1.4vw,24px); }
+.top-icons { display: flex; gap: 4px; }
 .top-actions .bell { position: relative; color: var(--accent-text); }
 .bell .lucide { fill: currentColor; }
 .bell span { background: #d51b47; font-size: 11px; min-width: 16px; border-radius: 99px; color: white; position: absolute; top: 0; right: 0; }
@@ -90,7 +90,7 @@
 .profile-picker img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
 .profile-picker span { text-align: left; font-weight: 700; max-width: 120px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .profile-picker small { display: block; font-size: 12px; color: var(--muted); }
-.topbar-menu.MuiPaper-root { min-width: 175px; background: var(--panel); box-shadow: 0 9px 40px #0002; }
+.topbar-menu.MuiPaper-root { margin-top: 8px; min-width: 175px; background: var(--panel); box-shadow: 0 9px 40px #0002; }
 .topbar-menu .MuiMenu-list { padding-block: 0; }
 .topbar-menu .MuiMenuItem-root { display: flex; gap: 12px; font-weight: 600; font-size: 14px; padding: 12px 18px; }
 .topbar-menu .notification-title { color: var(--ink); background: var(--panel); border-bottom: 1px solid var(--border); font-weight: 700; }

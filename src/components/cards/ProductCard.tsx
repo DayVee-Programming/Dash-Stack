@@ -1,4 +1,4 @@
-import { useState } from "react";
+import Carousel from "@/components/Carousel";
 import { usePreferences } from "@/contexts/Preferences";
 import { productName } from "@/features/commerce/productLabels";
 import { productImages, type Product } from "@/data/products";
@@ -18,39 +18,31 @@ type Props = {
 
 function ProductCard({ product, onEdit, onFavorite }: Props) {
   const { t, locale } = usePreferences();
-  const [image, setImage] = useState(0);
   const { price, images, rating, reviews, favorite } = product;
   const name = productName(product, t);
-
-  function changeImage(step: number) {
-    setImage((current) => (current + step + images.length) % images.length);
-  }
 
   return (
     <article className="product-card panel flex min-w-0 flex-col overflow-hidden">
       <div className="product-gallery relative aspect-[361/317] max-h-[360px]" data-watch={product.id.startsWith("watch-")}>
-        <img
-          className="absolute inset-0 object-contain"
-          src={productImages[images[image]]}
-          alt={name}
-        />
-        {images.length > 1 && (
-          <>
-            <button
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 -scale-x-100"
-              aria-label={t("Previous image", "Предыдущее изображение", "Oldingi rasm")}
-              onClick={() => changeImage(-1)}
-            >
-              <img src={previous} alt="" />
-            </button>
-            <button
-              className="absolute right-3.5 top-1/2 -translate-y-1/2"
-              aria-label={t("Next image", "Следующее изображение", "Keyingi rasm")}
-              onClick={() => changeImage(1)}
-            >
-              <img src={next} alt="" />
-            </button>
-          </>
+        {images.length > 1 ? (
+          <Carousel
+            className="absolute inset-0"
+            previousLabel={t("Previous image", "Предыдущее изображение", "Oldingi rasm")}
+            nextLabel={t("Next image", "Следующее изображение", "Keyingi rasm")}
+            previousIcon={<img src={previous} alt="" className="-scale-x-100" />}
+            nextIcon={<img src={next} alt="" />}
+          >
+            {images.map((image, index) => (
+              <img
+                key={image}
+                className="object-contain"
+                src={productImages[image]}
+                alt={`${name} (${index + 1}/${images.length})`}
+              />
+            ))}
+          </Carousel>
+        ) : (
+          <img className="absolute inset-0 object-contain" src={productImages[images[0]]} alt={name} />
         )}
       </div>
       <div className="flex flex-1 flex-col items-start py-6 pl-6 pr-4">

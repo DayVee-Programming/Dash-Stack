@@ -43,7 +43,7 @@
     &:last-of-type { margin-top: 32px; }
   }
 
-  .mail-folders-desktop button, .mail-add-label {
+  .mail-folders-desktop button, .mail-label-filter, .mail-add-label {
     width: 100%;
     display: flex;
     align-items: center;
@@ -55,7 +55,7 @@
     gap: 12px;
 
     &:hover { background: var(--soft); }
-    &[aria-current="true"] {
+    &[aria-current="true"], &:has(input:checked) {
       color: var(--accent);
       background-color: #4880ff24;
       span { font-weight: 700; }
@@ -68,6 +68,30 @@
 }
 
 .mail-mobile-view { display: none; }
+.mail-label-filter {
+  cursor: pointer;
+  font-weight: 600;
+  position: relative;
+
+  input {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  input:focus-visible + .mail-label-square {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  input:checked + .mail-label-square {
+    background: color-mix(in srgb, var(--label) 25%, var(--panel));
+    svg { visibility: visible; }
+  }
+}
+
 .mail-label-square, .mail-tag {
   --label: #4780f9;
   &[data-label="primary"] { --label: #00b69b; }
@@ -76,11 +100,15 @@
 }
 
 .mail-label-square {
+  display: grid;
+  place-items: center;
   width: 16px;
   height: 16px;
   flex: none;
-  border: 1.5px solid var(--label);
+  border: 1px solid var(--label);
   border-radius: 2px;
+  color: var(--ink);
+  svg { visibility: hidden; }
 }
 
 .mail-tag {
@@ -407,14 +435,15 @@ html[data-theme="dark"] {
   .mail-rows li:hover, .mail-rows li[data-checked="true"] { background-color: var(--soft); }
   .mail-tag { color: color-mix(in srgb, var(--label), white 55%); }
   .mail-tag[data-label="social"] { background-color: var(--soft); }
-  .mail-folders .mail-folders-desktop button[aria-current="true"], .mail-batch { color: #97b6ff; }
+  .mail-folders .mail-folders-desktop button[aria-current="true"],
+  .mail-folders .mail-label-filter:has(input:checked), .mail-batch { color: #97b6ff; }
   .mail-back img { border-radius: 4px; }
 }
 
 @media (max-width: 1200px) {
   .mail-layout { grid-template-columns: 216px minmax(0, 1fr); gap: 14px; }
   .mail-folders { padding: 14px; }
-  .mail-folders .mail-folders-desktop button, .mail-folders .mail-add-label { padding-inline: 10px; }
+  .mail-folders .mail-folders-desktop button, .mail-folders .mail-label-filter, .mail-folders .mail-add-label { padding-inline: 10px; }
 }
 
 @media (max-width: 1050px) {

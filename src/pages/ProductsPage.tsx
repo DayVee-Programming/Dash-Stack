@@ -1,13 +1,12 @@
 import PageContent from "@/components/contents/PageContent";
 import ProductGrid from "@/features/commerce/ProductGrid";
 import { usePreferences } from "@/contexts/Preferences";
-import { useState } from "react";
+import Carousel from "@/components/Carousel";
 import bannerPrev from "@/assets/images/products/banner-prev.svg";
 import bannerNext from "@/assets/images/products/banner-next.svg";
 
 function ProductsPage() {
   const { t } = usePreferences();
-  const [slide, setSlide] = useState(0);
   const promotions = [
     {
       title: t("Enjoy free home", "Бесплатная доставка", "Yozda uyingizga"),
@@ -28,41 +27,32 @@ function ProductsPage() {
       ),
     },
   ];
-  const promotion = promotions[slide];
-
-  function changeSlide(step: number) {
-    setSlide((current) => (current + step + promotions.length) % promotions.length);
-  }
 
   return (
     <PageContent title={t("Products", "Товары", "Mahsulotlar")}>
       <div className="products-page">
-        <section className="promotion" aria-label={t("Promotions", "Акции", "Aksiyalar")}>
-          <button
-            aria-label={t("Previous promotion", "Предыдущая акция", "Oldingi aksiya")}
-            onClick={() => changeSlide(-1)}
+        <section aria-label={t("Promotions", "Акции", "Aksiyalar")}>
+          <Carousel
+            className="promotion"
+            previousLabel={t("Previous promotion", "Предыдущая акция", "Oldingi aksiya")}
+            nextLabel={t("Next promotion", "Следующая акция", "Keyingi aksiya")}
+            previousIcon={<img src={bannerPrev} alt="" className="-scale-x-100" />}
+            nextIcon={<img src={bannerNext} alt="" />}
           >
-            <img src={bannerPrev} alt="" className="-scale-x-100" />
-          </button>
-          <div>
-            <div aria-live="polite">
-              <p>{t("September 12–22", "12–22 сентября", "12–22 sentabr")}</p>
-              <h2>{promotion.title}<br />{promotion.subtitle}</h2>
-              <p>{promotion.description}</p>
-            </div>
-            <a
-              href="#products"
-              className="inline-block rounded-[11px] bg-[#ff8743] px-8 py-2 font-bold text-sm leading-7 tracking-[1px] hover:brightness-95"
-            >
-              {t("Get Started", "Начать", "Boshlash")}
-            </a>
-          </div>
-          <button
-            aria-label={t("Next promotion", "Следующая акция", "Keyingi aksiya")}
-            onClick={() => changeSlide(1)}
-          >
-            <img src={bannerNext} alt="" />
-          </button>
+            {promotions.map(promotion => (
+              <div key={promotion.title}>
+                <p>{t("September 12–22", "12–22 сентября", "12–22 sentabr")}</p>
+                <h2>{promotion.title}<br />{promotion.subtitle}</h2>
+                <p>{promotion.description}</p>
+                <a
+                  href="#products"
+                  className="inline-block rounded-[11px] bg-[#ff8743] px-8 py-2 font-bold text-sm leading-7 tracking-[1px] hover:brightness-95"
+                >
+                  {t("Get Started", "Начать", "Boshlash")}
+                </a>
+              </div>
+            ))}
+          </Carousel>
         </section>
         <ProductGrid />
       </div>

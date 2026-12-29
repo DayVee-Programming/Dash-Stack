@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import ContentHeading from "@/components/headings/ContentHeading";
+import { useEntrance } from "./useEntrance";
 
 type Props = {
   title: string;
@@ -8,9 +9,11 @@ type Props = {
 };
 
 export default function PageContent({ title, actions, children }: Props) {
+  const headingRef = useEntrance(".content-heading");
+
   return (
     <div className="page-content">
-      <div className="page-top">
+      <div ref={headingRef} className="page-top">
         <ContentHeading label={title} />
         {actions}
       </div>

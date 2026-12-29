@@ -58,17 +58,15 @@ function Inventory({ search = "", preview = false, page = 0, onPageChange }: Pro
                   />
                 </td>
                 <td>{productName(product, t)}</td>
-                <td data-label={headings[2]}>
-                  {categoryName(product.category, t)}
-                </td>
-                <td data-label={headings[3]}>
+                <td>{categoryName(product.category, t)}</td>
+                <td>
                   {product.price.toLocaleString(locale, { style: "currency", currency: "USD" })}
                 </td>
-                <td data-label={headings[4]}>{product.stock}</td>
-                <td data-label={headings[5]}>
-                  <img className="inventory-colors !h-5 !w-auto" src={palettes[product.colors]} alt={colors[product.colors]} />
+                <td>{product.stock}</td>
+                <td>
+                  <img className="inventory-colors !h-5 !w-auto max-w-none" src={palettes[product.colors]} alt={colors[product.colors]} />
                 </td>
-                <td data-label={headings[6]}>
+                <td>
                   <div className="commerce-actions">
                     <img src={actions} alt="" />
                     <button

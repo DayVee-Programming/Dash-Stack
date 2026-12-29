@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Dialog, DialogTitle } from "@mui/material";
-import { Archive, Plus } from "lucide-react";
+import { Archive, Check, Plus } from "lucide-react";
 import { usePreferences } from "@/contexts/Preferences";
-import { listByView, type Label, type Thread, type View } from "./mail";
+import { listByView, type FolderView, type Label, type Thread, type View } from "./mail";
 import inbox from "./assets/inbox.svg";
 import starred from "./assets/star-folder.svg";
 import sent from "./assets/sent.svg";
@@ -24,7 +24,7 @@ export default function MailFolders({ threads, labels, view, changeView, createL
   const { t } = usePreferences();
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
-  const folders: { id: View; name: string; icon?: string }[] = [
+  const folders: { id: FolderView; name: string; icon?: string }[] = [
     { id: "inbox", name: t("Inbox", "Входящие", "Kiruvchi"), icon: inbox },
     { id: "starred", name: t("Starred", "Избранное", "Yulduzchali"), icon: starred },
     { id: "sent", name: t("Sent", "Отправленные", "Yuborilgan"), icon: sent },
@@ -40,14 +40,30 @@ export default function MailFolders({ threads, labels, view, changeView, createL
   const label = t("Label", "Ярлык", "Yorliq");
   const create = t("Create New Label", "Создать ярлык", "Yangi yorliq yaratish");
   const duplicate = labels.some((item) => item.name.toLowerCase() === name.trim().toLowerCase());
+  const selected = Array.isArray(view) ? view : [];
+
+  function toggleLabel(id: string) {
+    const next = selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id];
+    changeView(next.length ? next : "inbox");
+  }
+
   const compact = (
-    <select aria-label={myEmail} className="mail-mobile-view field" value={view}
-      onChange={(event) => changeView(event.target.value as View)}>
+    <select aria-label={myEmail} className="mail-mobile-view field" value={Array.isArray(view) ? "" : view}
+      onChange={(event) => {
+        const value = event.target.value;
+        if (value.startsWith("label:")) toggleLabel(value.slice(6));
+        else changeView(value as FolderView);
+      }}>
+      {!!selected.length && (
+        <option disabled value="">{labels.filter(({ id }) => selected.includes(id)).map(({ name }) => name).join(", ")}</option>
+      )}
       <optgroup label={myEmail}>
         {folders.map(({ id, name }) => <option key={id} value={id}>{name} ({listByView(threads, id).length})</option>)}
       </optgroup>
       <optgroup label={label}>
-        {labels.map(({ id, name }) => <option key={id} value={`label:${id}`}>{name}</option>)}
+        {labels.map(({ id, name }) => (
+          <option key={id} value={`label:${id}`}>{selected.includes(id) ? `✓ ${name}` : name}</option>
+        ))}
       </optgroup>
     </select>
   );
@@ -65,13 +81,18 @@ export default function MailFolders({ threads, labels, view, changeView, createL
             <span className="mail-count">{listByView(threads, id).length}</span>
           </button>
         ))}
-        <h2>{label}</h2>
-        {labels.map(({ id, name }) => (
-          <button key={id} aria-current={view === `label:${id}`} onClick={() => changeView(`label:${id}`)}>
-            <span className="mail-label-square" data-label={id} />
-            {name}
-          </button>
-        ))}
+        <h2 id="mail-label-heading">{label}</h2>
+        <div role="group" aria-labelledby="mail-label-heading">
+          {labels.map(({ id, name }) => (
+            <label key={id} className="mail-label-filter">
+              <input type="checkbox" checked={selected.includes(id)} onChange={() => toggleLabel(id)} />
+              <span className="mail-label-square" data-label={id}>
+                <Check size={14} strokeWidth={3} aria-hidden="true" />
+              </span>
+              {name}
+            </label>
+          ))}
+        </div>
       </div>
       <button className="mail-add-label" title={create} aria-label={create}
         onClick={() => { setCreating(true); setName(""); }}>

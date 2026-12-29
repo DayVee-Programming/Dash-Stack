@@ -6,6 +6,7 @@ import {
 } from "chart.js";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router";
+import Carousel from "@/components/Carousel";
 import { usePreferences } from "@/contexts/Preferences";
 import { useCatalog } from "@/features/commerce/useCatalog";
 import { productName } from "@/features/commerce/productLabels";
@@ -31,7 +32,7 @@ function FeaturedProduct() {
   const { products } = useCatalog();
   const [position, setPosition] = useState(0);
   const featured = products.filter(product => product.stock > 0);
-  const current = featured[position % featured.length];
+  const current = featured[position] ?? featured.at(-1);
   const title = t("Featured Product", "Популярный товар", "Tanlangan mahsulot");
 
   return (
@@ -39,19 +40,19 @@ function FeaturedProduct() {
       <h2>{title}</h2>
       {current ? (
         <>
-          <div className="featured-preview">
-            <button className="icon-btn" disabled={featured.length === 1}
-              aria-label={t("Previous product", "Предыдущий товар", "Oldingi mahsulot")}
-              onClick={() => setPosition((position + featured.length - 1) % featured.length)}>
-              <ChevronLeft />
-            </button>
-            <img alt="" src={productImages[current.images[0]]} />
-            <button className="icon-btn" disabled={featured.length === 1}
-              aria-label={t("Next product", "Следующий товар", "Keyingi mahsulot")}
-              onClick={() => setPosition((position + 1) % featured.length)}>
-              <ChevronRight />
-            </button>
-          </div>
+          <Carousel
+            className="featured-preview"
+            buttonClassName="icon-btn"
+            previousLabel={t("Previous product", "Предыдущий товар", "Oldingi mahsulot")}
+            nextLabel={t("Next product", "Следующий товар", "Keyingi mahsulot")}
+            previousIcon={<ChevronLeft />}
+            nextIcon={<ChevronRight />}
+            onChange={setPosition}
+          >
+            {featured.map(product => (
+              <img key={product.id} alt="" src={productImages[product.images[0]]} />
+            ))}
+          </Carousel>
           <Link to={"/products?q=" + encodeURIComponent(productName(current, t))} aria-live="polite">
             {productName(current, t)}
             <strong>{current.price.toLocaleString(locale, { style: "currency", currency: "USD" })}</strong>

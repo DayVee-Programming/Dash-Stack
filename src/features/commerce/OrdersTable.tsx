@@ -32,12 +32,12 @@ function OrdersTable({ rows }: { rows: Order[] }) {
         <tbody>
           {rows.map((row) => (
             <tr key={row.id}>
-              <td data-label={headings[0]}>{row.id}</td>
-              <td data-label={headings[1]}>{row.name}</td>
-              <td data-label={headings[2]}>{row.address}</td>
-              <td data-label={headings[3]}><time dateTime={row.date}>{orderDate(row.date, language)}</time></td>
-              <td data-label={headings[4]}>{shortTypes[row.type]}</td>
-              <td data-label={headings[5]}>
+              <td>{row.id}</td>
+              <td>{row.name}</td>
+              <td>{row.address}</td>
+              <td><time dateTime={row.date}>{orderDate(row.date, language)}</time></td>
+              <td>{shortTypes[row.type]}</td>
+              <td>
                 <span className="order-status" data-status={row.status}>
                   {labels.status[row.status]}
                 </span>

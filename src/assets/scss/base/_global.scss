@@ -237,7 +237,6 @@
 
 .home-content {
   width: 100%;
-  height: 100%;
 
   & .content {
     padding: 30px 32px;
@@ -971,6 +970,8 @@
   }
 
   & .table {
+    white-space: nowrap;
+
     & * {
       font-family: "Nunito Sans", sans-serif;
     }
@@ -1013,21 +1014,16 @@
         padding-right: 24px;
         text-align: center;
       }
-
-      &:has(.profile) {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        flex-wrap: wrap;
-      }
     }
 
     & .profile {
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 16px;
       border-radius: 18px;
       width: 36px;
       height: 36px;
       background: $clr-6;
-      flex-shrink: 0;
       padding: 5px;
     }
 

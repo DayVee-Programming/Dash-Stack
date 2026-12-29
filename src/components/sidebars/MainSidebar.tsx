@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import MainHeading from "@/components/headings/MainHeading";
 import type { Page } from "@/types/contexts.types";
 import { AppContext } from "@/contexts/AppContext";
-import logoImgSrc from "@/assets/images/icons/logo.svg";
+import LogoImage from "@/components/images/LogoImage";
 
 const MainSidebar = () => {
   const { pages, isMainSidebarCollapsed } = useContext(AppContext);
@@ -14,9 +14,8 @@ const MainSidebar = () => {
       className="dashboard-sidebar"
       data-collapsed={isMainSidebarCollapsed}
     >
-      <Link className="flex justify-center mb-[30px]" to="/">
-        {/* Logo image */}
-        <img className="w-[90px] h-[25px]" src={logoImgSrc} alt="Logo image" />
+      <Link className="flex justify-center mb-[30px]" to="/" aria-label="DashStack">
+        <LogoImage />
       </Link>
       <nav>
         <ul className="flex flex-col">

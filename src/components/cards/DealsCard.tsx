@@ -101,11 +101,11 @@ const DealsCard = () => {
                   </figure>
                   <span className="profile-span">{row.name}</span>
                 </TableCell>
-                <TableCell data-label={headerLabels[1]}>{row.location}</TableCell>
-                <TableCell data-label={headerLabels[2]}>{row.date}</TableCell>
-                <TableCell data-label={headerLabels[3]}>{row.piece}</TableCell>
-                <TableCell data-label={headerLabels[4]}>{row.amount}</TableCell>
-                <TableCell data-label={headerLabels[5]}>
+                <TableCell>{row.location}</TableCell>
+                <TableCell>{row.date}</TableCell>
+                <TableCell>{row.piece}</TableCell>
+                <TableCell>{row.amount}</TableCell>
+                <TableCell>
                   <span className={`status ${row.status}`}>{statuses[row.status]}</span>
                 </TableCell>
               </TableRow>

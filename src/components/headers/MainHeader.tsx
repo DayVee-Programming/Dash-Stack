@@ -113,18 +113,20 @@ export default function MainHeader() {
         )}
       </form>
       <div className="top-actions">
-        <Tooltip title={themeLabel}>
-          <button className="icon-btn" aria-label={themeLabel}
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
-            {theme === "dark" ? <Sun /> : <Moon />}
+        <div className="top-icons">
+          <Tooltip title={themeLabel}>
+            <button className="icon-btn" aria-label={themeLabel}
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+              {theme === "dark" ? <Sun /> : <Moon />}
+            </button>
+          </Tooltip>
+          <button className="icon-btn bell" aria-label={unread.length ? `${notificationTitle} (${unread.length})` : notificationTitle}
+            aria-haspopup="menu"
+            aria-expanded={menu?.name === "notifications"}
+            onClick={open("notifications")}>
+            <Bell />{unread.length > 0 && <span>{unread.length}</span>}
           </button>
-        </Tooltip>
-        <button className="icon-btn bell" aria-label={unread.length ? `${notificationTitle} (${unread.length})` : notificationTitle}
-          aria-haspopup="menu"
-          aria-expanded={menu?.name === "notifications"}
-          onClick={open("notifications")}>
-          <Bell />{unread.length > 0 && <span>{unread.length}</span>}
-        </button>
+        </div>
         <button className="language-picker" aria-label={t("Language", "Язык", "Til")} onClick={open("language")}>
           <Languages /><span>{languages[language]}</span><ChevronDown />
         </button>

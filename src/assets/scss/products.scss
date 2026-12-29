@@ -27,6 +27,8 @@
     }
 
     & > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    & .swiper-slide { height: auto; }
+    & a:focus-visible { outline-offset: -3px; }
 
     & h2 {
       max-width: 490px;
@@ -85,13 +87,19 @@
   background:white;
   &[data-watch="true"] { background:#f9f9f9; }
 
-  > img { width:100%; height:100%; }
+  .swiper, .swiper-slide > div, img { width:100%; height:100%; }
 
   button {
+    position:absolute;
+    z-index:2;
+    top:50%;
+    transform:translateY(-50%);
     width:41px;
     height:41px;
     border-radius:50%;
 
+    &:first-child { left:14px; }
+    &:last-child { right:14px; }
     &:hover { filter:brightness(.95); }
   }
 }
@@ -144,7 +152,7 @@
     th { background:var(--panel); text-transform:capitalize; }
     th:first-child { padding-left:40px; }
     th:last-child { text-align:center; }
-    td:nth-child(2) { max-width:300px; white-space:normal; overflow-wrap:anywhere; }
+    td:nth-child(2) { max-width:300px; white-space:normal; overflow-wrap:break-word; }
   }
 }
 
@@ -353,59 +361,7 @@ html[data-theme="dark"] {
 
 @media(max-width: 767px) {
   .inventory-search { flex:1; max-width:none; }
-  .commerce-table .data-table {
-    display:block;
-
-    thead {
-      position:absolute;
-      clip-path:inset(50%);
-      width:1px;
-      height:1px;
-      overflow:hidden;
-    }
-
-    tbody { display:block; }
-    tbody tr {
-      display:grid;
-      gap:10px;
-      padding:16px;
-    }
-
-    td {
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      text-align:right;
-      gap:12px;
-      white-space:normal;
-      overflow-wrap:anywhere;
-      padding:0;
-    }
-
-    td[data-label]::before {
-      content:attr(data-label);
-      font-size:12px;
-      font-weight:700;
-      text-align:left;
-      color:var(--muted);
-    }
-
-    td[colspan] { justify-content:center; }
-
-    &.inventory tr {
-      grid-template-columns:60px minmax(0, 1fr);
-      align-items:center;
-    }
-
-    &.inventory td:nth-child(2) {
-      text-align:left;
-      font-size:16px;
-      font-weight:700;
-    }
-
-    &.inventory td[data-label], &.inventory td[colspan] { grid-column:1/-1; }
-    .commerce-actions { height:36px; }
-  }
+  .commerce-table .commerce-actions { height:36px; }
   .order-filters {
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
